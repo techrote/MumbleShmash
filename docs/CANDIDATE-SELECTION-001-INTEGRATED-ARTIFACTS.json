@@ -1,0 +1,228 @@
+{
+  "schema": "msh-candidate-integrated-artifacts-v1",
+  "application": "171639b4056fca0ea5d766f0f21831bad32bb83e",
+  "verification": "All 22 original ZIPs downloaded and independently SHA-256 matched to live GitHub metadata; original bytes retained in owner-downloadable external archive.",
+  "runs": [
+    {
+      "run": 46323099160,
+      "artifacts": []
+    },
+    {
+      "run": 46323099094,
+      "artifacts": [
+        {
+          "id": 15335275276,
+          "name": "benchmark-windows-latest-offline",
+          "sha256": "4730bc72369ca845c69ff1de85e17dadc77d54525322e061b97bae47b860a099",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 143713
+        },
+        {
+          "id": 15335116159,
+          "name": "benchmark-ubuntu-latest-pinned",
+          "sha256": "ebacd32afe0a3512fb13169c296b7564c9bbd10cd94652723087058ba63694a8",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 198489
+        },
+        {
+          "id": 15334821498,
+          "name": "benchmark-macos-latest-offline",
+          "sha256": "c3d2e3fd68fd4b452dfe90efe535c87e878f58fb0657a1814be5b90cb264267d",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 145521
+        },
+        {
+          "id": 15334367770,
+          "name": "benchmark-ubuntu-latest-offline",
+          "sha256": "9543c6093458f12797b8c9574f6e62d8727a8cecaa6e4da4e6804d34ffc315c3",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 138561
+        },
+        {
+          "id": 15333948921,
+          "name": "benchmark-windows-latest-pinned",
+          "sha256": "a1d53e5618f22e9b94ffb9f8a82a479bd6cd02fcedf98ca384756885b2533486",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 195587
+        }
+      ]
+    },
+    {
+      "run": 46323099120,
+      "artifacts": [
+        {
+          "id": 15335121122,
+          "name": "quality-linux-clang-sanitized",
+          "sha256": "82166952ad59fac90ed179dffc0a725cb4c99559794dd4d0ce16e5a829f0aecb",
+          "expires_at": "2026-12-29T23:24:05Z",
+          "expired": false,
+          "size_in_bytes": 3034543
+        },
+        {
+          "id": 15334922102,
+          "name": "quality-linux-gcc",
+          "sha256": "46127e0a1c5c1961494eee3f92bdcf5a4e7fb6def79c37ad0d5d603a352f2228",
+          "expires_at": "2026-12-29T23:24:05Z",
+          "expired": false,
+          "size_in_bytes": 3034603
+        },
+        {
+          "id": 15334742762,
+          "name": "quality-windows-msvc",
+          "sha256": "be61d69fa9f0930d987562ed61e5d873c32d5dbd215cdd123a317ac0128c7b52",
+          "expires_at": "2026-12-29T23:24:43Z",
+          "expired": false,
+          "size_in_bytes": 3034728
+        }
+      ]
+    },
+    {
+      "run": 46323099130,
+      "artifacts": [
+        {
+          "id": 15334633501,
+          "name": "smhasher3-smoke",
+          "sha256": "ccfd100f91019622788c4e194fa04ed8da98a27ef4d0544ba1e6a718c886ac8b",
+          "expires_at": "2026-12-29T23:25:44Z",
+          "expired": false,
+          "size_in_bytes": 22350
+        }
+      ]
+    },
+    {
+      "run": 46323099061,
+      "artifacts": [
+        {
+          "id": 15335011664,
+          "name": "foundations-fixture-bridge",
+          "sha256": "fb05b5b11cc6f2d99817a605d7e3418fbf487496c4b4cd868fdd5c95b9c9dfc6",
+          "expires_at": "2026-12-29T23:23:58Z",
+          "expired": false,
+          "size_in_bytes": 5193
+        }
+      ]
+    },
+    {
+      "run": 46323099064,
+      "artifacts": [
+        {
+          "id": 15335280182,
+          "name": "wide-ubuntu-latest-no-isa",
+          "sha256": "0725eae83ff136516eac8aace5cca85cb002e58d85c5759baad9aa92a0fbed48",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 14926
+        },
+        {
+          "id": 15335165846,
+          "name": "wide-ubuntu-latest-sanitizer",
+          "sha256": "23fd3f8853a05cea60b728211cbab07bf66ad712a578052b123158acc45c89c9",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 50565
+        },
+        {
+          "id": 15335076323,
+          "name": "wide-ubuntu-latest-pinned",
+          "sha256": "dcd9c32d020e9ea56acb1a7dfebb5b2c6ec63e8cf101657cee9a90d2a9972ecc",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 179389
+        },
+        {
+          "id": 15334537409,
+          "name": "wide-windows-latest-pinned",
+          "sha256": "bcb2e5123cc3c6d8c25a903f5e00a16aa4ecf9645f02159c702ccb5d9c83df38",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 162204
+        }
+      ]
+    },
+    {
+      "run": 46323099106,
+      "artifacts": [
+        {
+          "id": 15334707733,
+          "name": "classic-quality-windows-latest",
+          "sha256": "4f7d5d51dc2026fdb99cc3781429f3011d62feb66f87ede9f9aa109fd3952af4",
+          "expires_at": "2026-12-29T23:24:30Z",
+          "expired": false,
+          "size_in_bytes": 10923850
+        },
+        {
+          "id": 15334686838,
+          "name": "classic-quality-ubuntu-latest",
+          "sha256": "0f184b87933352a18220bffe2f304b5aa94bed65bdb5d71e27a4df5773a35ca1",
+          "expires_at": "2026-12-29T23:24:08Z",
+          "expired": false,
+          "size_in_bytes": 10873925
+        },
+        {
+          "id": 15334523678,
+          "name": "classic-bench-ubuntu-latest",
+          "sha256": "5cfbac4212d55b04782cf576fd263e565ce12a601e99bbdc5cfe68638c79b892",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 346867
+        },
+        {
+          "id": 15334507474,
+          "name": "classic-bench-windows-latest",
+          "sha256": "35eb26faafa431ac2f15b15a8f9ae7cfdc5c403cb1a34b49127a536241a4a456",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 220620
+        },
+        {
+          "id": 15334353062,
+          "name": "classic-smhasher3-logs-only",
+          "sha256": "02e27a631069cfdc39dd3b4ee6304c1ebc3bcceda7a47c0758290d09939d01f8",
+          "expires_at": "2026-12-29T23:25:58Z",
+          "expired": false,
+          "size_in_bytes": 31106
+        },
+        {
+          "id": 15334188360,
+          "name": "classic-sanitized",
+          "sha256": "2595b84b631d191a756c4ad3b9425b07668294a8949177dfaa43cda22357561b",
+          "expires_at": "2026-12-29T23:24:07Z",
+          "expired": false,
+          "size_in_bytes": 364820
+        }
+      ]
+    },
+    {
+      "run": 46323099127,
+      "artifacts": [
+        {
+          "id": 15334892137,
+          "name": "fixed-spatial-Linux",
+          "sha256": "fabb8858c1605416bb2c8bae5e991fef401c7b8a0c40b878c1421733cef537f8",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 2747586
+        },
+        {
+          "id": 15334389243,
+          "name": "fixed-spatial-Windows",
+          "sha256": "c392aa37419bcd9182816aea23ca0a8f070d19131a037490ef12e430372a1065",
+          "expires_at": "2027-02-27T23:23:52Z",
+          "expired": false,
+          "size_in_bytes": 2746517
+        }
+      ]
+    }
+  ],
+  "archive": {
+    "filename": "MumbleShmash-CANDIDATE-SELECTION-001-integrated-evidence.zip",
+    "artifact_count": 22,
+    "bytes": 38621716,
+    "sha256": "510df9b54c60e06d165661593ada71813ee98b7bebd5b666ddf6764eba35acda"
+  }
+}

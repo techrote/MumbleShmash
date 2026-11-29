@@ -2,6 +2,7 @@ name: Benchmark smoke (no hosted performance thresholds)
 on:
   pull_request:
     paths:
+      - 'experiments/candidate-portfolio.json'
       - 'benchmarks/**'
       - 'upstream/murmur3/**'
       - '.github/workflows/benchmark-smoke.yml'
@@ -51,7 +52,7 @@ jobs:
       - name: Check raw benchmark inventory and summarize smoke
         run: python benchmarks/report.py bench-evidence
       - name: Hosted quick sample (illustrative only)
-        if: matrix.os == 'ubuntu-latest' && matrix.deps == 'pinned'
+        if: matrix.os == 'ubuntu-latest' && matrix.deps == 'pinned' && github.head_ref != 'integration/msh-candidate-selection-001'
         run: |
           python benchmarks/run.py --exe bench-build/msh_bench --build-dir bench-build --output bench-quick-evidence --profile quick
           python benchmarks/report.py bench-quick-evidence

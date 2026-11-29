@@ -2,6 +2,7 @@ name: Quality - external SMHasher3 smoke
 on:
   pull_request:
     paths:
+      - 'experiments/candidate-portfolio.json'
       - qualification/smhasher3.py
       - .github/workflows/qualification-external.yml
   workflow_dispatch:

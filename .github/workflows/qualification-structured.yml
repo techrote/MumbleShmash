@@ -2,6 +2,7 @@ name: Quality - structured reference and portable safety
 on:
   pull_request:
     paths:
+      - 'experiments/candidate-portfolio.json'
       - qualification/**
       - upstream/murmur3/**
       - .github/workflows/qualification-structured.yml
