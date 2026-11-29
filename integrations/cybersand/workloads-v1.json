@@ -1,0 +1,199 @@
+{
+  "schema": "MSH-CS-WORKLOAD-V1",
+  "source": "2e8d81dd9510657e537e52a6e9e493e9576bf89c",
+  "scope": "Source-shaped fragments and synthetic corpora, not full engine identities. No engine source/fixtures redistributed.",
+  "generator": "generate_workloads.py",
+  "generator_seed": 42,
+  "byte_order": "little-endian, signed integers two's-complement",
+  "baseline": {
+    "legacy_fnv64": {
+      "seed": "1469598103934665603",
+      "prime": "1099511628211"
+    },
+    "standard_fnv64": {
+      "seed": "14695981039346656037",
+      "prime": "1099511628211"
+    },
+    "sha256": "FIPS; no caller seed"
+  },
+  "records": [
+    {
+      "kind": "coord",
+      "width": 16,
+      "encoding": "i64 x,y",
+      "regime": "dependent and independent fixed-key latency / real unordered_map lookup",
+      "frequency": "unknown; directory bypass",
+      "semantics": "exact key equality, no behavior migration"
+    },
+    {
+      "kind": "state-cell",
+      "width": 8,
+      "encoding": "u16 material,a; u8 b,epoch; i16 temp",
+      "regime": "stream all allocated cells",
+      "frequency": "diagnostics/replay, unknown",
+      "semantics": "fragment of legacy state; no whole-world parity"
+    },
+    {
+      "kind": "content-cell",
+      "width": 23,
+      "encoding": "i64 x,y; u16 material,a; u8 b; i16 temp",
+      "regime": "stream selected cells; also sparse full scan cost",
+      "frequency": "unknown",
+      "semantics": "legacy content fragment; engine omits ambient Empty"
+    },
+    {
+      "kind": "physical-cell",
+      "width": 32,
+      "encoding": "i64 x,y; u16 material,a; u8 b,epoch; i16 temp; u16 overfill; i16 flow; u32 gas",
+      "regime": "selected cell stream, candidate guard",
+      "frequency": "PR800 three full physical hash evaluations/spawn, individual guard ~57ms",
+      "semantics": "partial physical stream; versions 2–7; not persisted replacement"
+    },
+    {
+      "kind": "quiescent-cell",
+      "width": 31,
+      "encoding": "physical fragment without epoch",
+      "regime": "settled/low entropy",
+      "frequency": "unknown",
+      "semantics": "diagnostic projection only"
+    },
+    {
+      "kind": "inertial-cell",
+      "width": 38,
+      "encoding": "physical + i16 vx,vy; i8 ax,ay",
+      "regime": "active sidecar",
+      "frequency": "unknown",
+      "semantics": "synthetic zero sidecars in v1; actual nonzero extraction needed"
+    },
+    {
+      "kind": "setup-cell",
+      "width": 22,
+      "encoding": "i64 x,y; u8 material; u16 a; u8 b; i16 temp",
+      "regime": "stream and batched; SHA256 only as authority",
+      "frequency": "PR800 construction repeated payload",
+      "semantics": "partial native payload, header omitted"
+    },
+    {
+      "kind": "material-i32",
+      "width": 4,
+      "encoding": "i32 material",
+      "regime": "one-shot plane, byte conversion separate",
+      "frequency": "per context build, unknown interaction rate",
+      "semantics": "synthetic plane; original art provenance SHA256 remains"
+    },
+    {
+      "kind": "generated-material",
+      "width": 1,
+      "encoding": "u8 material",
+      "regime": "chunk payload",
+      "frequency": "per generate/accept, unknown",
+      "semantics": "standard FNV fragment; receipt not included"
+    }
+  ],
+  "synthetic": {
+    "patterns": [
+      "blank",
+      "solid",
+      "striped",
+      "sparse",
+      "dense",
+      "mirror",
+      "thermal",
+      "swap"
+    ],
+    "side_options": [
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "seeds": [
+      0,
+      1,
+      42,
+      43,
+      "18446744073709551615"
+    ],
+    "entropy": "structured repetitions; sparse 1% expected occupancy; dense ~90% expected; exact generated counts not workload frequencies",
+    "dirty_ratios": [
+      0,
+      0.0001,
+      0.01,
+      0.1,
+      0.5,
+      1
+    ],
+    "warning": "Dirty ratios are separate planned mutation experiments, generator emits static stress patterns, not update traces. Blank/default records retained intentionally. Do not label these as valid engine states. Row-major generator across full plane, not engine chunk-major traversal; no domain header; no full native golden hash.",
+    "sizes_bytes": [
+      0,
+      1,
+      2,
+      4,
+      8,
+      12,
+      16,
+      22,
+      23,
+      24,
+      31,
+      32,
+      38,
+      40,
+      64,
+      128,
+      256,
+      512,
+      4096,
+      131072,
+      196608,
+      393216,
+      1048576,
+      4194304,
+      33554432,
+      67108864
+    ],
+    "working_sets": "cache-resident single records; repeated chunks 128^2; 512^2 and 2048^2 streams; compare >LLC, measure actual residency, no claim of owner cache size"
+  },
+  "observed": [
+    {
+      "kind": "material-i32",
+      "cells": [
+        49152,
+        98304,
+        262144
+      ],
+      "bytes": [
+        196608,
+        393216,
+        1048576
+      ],
+      "source": "3f56020b3a0ed59da2a8387788a89ffe342f34d8",
+      "real_data": "authenticated captured planes retained upstream, not redistributed"
+    },
+    {
+      "kind": "setup-cell",
+      "cells_approx": 1520000,
+      "bytes_per_cell": 22,
+      "source": "8d0c53bc2d96f72d5d936b55e656af58be865402",
+      "real_data": "audit reports offline prepared 2048²; no raw input in this study"
+    },
+    {
+      "kind": "persistent-checkpoint",
+      "typical_mib": 4.672,
+      "max_native_bytes": 33554432,
+      "max_file_bytes": 67108864,
+      "source": "2e8d81dd9510657e537e52a6e9e493e9576bf89c",
+      "real_data": "prior GEN006 report; not a synthetic fixture claim"
+    }
+  ],
+  "not_yet_extracted": [
+    "full physical v2–7 streams including policy, quantities, masks, Wave/ballistic/IN",
+    "actual dirty mutation trace including pressure sidecars and ownership",
+    "actual key frequency/histograms and full native callsite attribution",
+    "real package/actor/material descriptor bytes (retain upstream only)"
+  ]
+}

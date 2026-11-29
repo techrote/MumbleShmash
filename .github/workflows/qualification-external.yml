@@ -1,0 +1,30 @@
+name: Quality - external SMHasher3 smoke
+on:
+  pull_request:
+    paths:
+      - qualification/smhasher3.py
+      - .github/workflows/qualification-external.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire, verify, build and smoke six independent baselines
+        run: python qualification/smhasher3.py --source external-smhasher3 --build external-build --out external-evidence --acquire --build-suite --mode smoke --ncpu 2 --timeout 300
+      - name: Retain freshly generated raw evidence and upstream archive references
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smhasher3-smoke
+          path: external-evidence/
+          if-no-files-found: warn
+          retention-days: 30
