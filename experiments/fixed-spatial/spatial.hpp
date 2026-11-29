@@ -1,6 +1,8 @@
 #pragma once
 #include "fixed.hpp"
 #include <limits>
+#include <memory>
+#include <tuple>
 #include <map>
 #include <utility>
 namespace mshfs {
@@ -20,6 +22,7 @@ class World {
     std::int64_t ox_,oy_;int side_,leaf_,n_;
     Mixer mixer_;
     U64 generation_=0;Meta meta_{};
+    const std::shared_ptr<const int> identity_=std::make_shared<const int>(0);
     U64 next(){
         require(generation_!=std::numeric_limits<U64>::max(),"generation exhausted");
         return ++generation_;
@@ -90,7 +93,7 @@ public:
     struct Ticket{
     private:
         friend class World;
-        const World* owner=nullptr;Coord c{};int id=0;U64 generation=0;D128 value{};
+        std::shared_ptr<const int> owner;Coord c{};int id=0;U64 generation=0;D128 value{};
     };
     World(std::int64_t ox,std::int64_t oy,int side,int leaf,Mixer m):
         ox_(ox),oy_(oy),side_(side),leaf_(leaf),n_(leaf>0?128/leaf:0),mixer_(m){
@@ -150,12 +153,12 @@ public:
     Ticket capture(std::int64_t x,std::int64_t y)const{
         auto [c,id,slot]=locate(x,y);(void)slot;
         const auto& l=chunks_.at(c).leaves[std::size_t(id)];
-        Ticket t;t.owner=this;t.c=c;t.id=id;t.generation=l.generation;
+        Ticket t;t.owner=identity_;t.c=c;t.id=id;t.generation=l.generation;
         // Synchronous immutable snapshot result. No thread-safety claim.
         t.value=digest(mixer_,leaf_bytes(c,id,l));return t;
     }
     bool complete(const Ticket& t){
-        if(t.owner!=this)return false;
+        if(t.owner!=identity_)return false;
         auto ch=chunks_.find(t.c);if(ch==chunks_.end())return false;
         auto& l=ch->second.leaves[std::size_t(t.id)];
         if(l.generation!=t.generation)return false;
