@@ -1,0 +1,28 @@
+name: Reference smoke
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pinned upstream Git blob identities
+        shell: bash
+        run: |
+          test "$(git hash-object upstream/murmur3/MurmurHash3.h)" = e1c6d34976c6a6bed2040fa10375d8603a916a12
+          test "$(git hash-object upstream/murmur3/MurmurHash3.cpp)" = aa7982d3eef2d891098d46afb191be87f31a5a29
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
