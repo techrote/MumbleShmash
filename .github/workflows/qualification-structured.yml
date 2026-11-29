@@ -1,0 +1,83 @@
+name: Quality - structured reference and portable safety
+on:
+  pull_request:
+    paths:
+      - qualification/**
+      - upstream/murmur3/**
+      - .github/workflows/qualification-structured.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, name: linux-gcc, sanitize: 'OFF', original: 'ON', cxx: g++}
+          - {os: windows-latest, name: windows-msvc, sanitize: 'OFF', original: 'ON', cxx: ''}
+          - {os: ubuntu-latest, name: linux-clang-sanitized, sanitize: 'ON', original: 'OFF', cxx: clang++}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      CXX: ${{ matrix.cxx }}
+      ASAN_OPTIONS: halt_on_error=1:detect_leaks=1
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify original identity
+        shell: bash
+        run: |
+          test "$(git hash-object upstream/murmur3/MurmurHash3.h)" = e1c6d34976c6a6bed2040fa10375d8603a916a12
+          test "$(git hash-object upstream/murmur3/MurmurHash3.cpp)" = aa7982d3eef2d891098d46afb191be87f31a5a29
+      - name: Corpus and negative-control tests
+        run: python qualification/test_corpus.py
+      - name: Configure
+        run: cmake -S qualification -B qbuild -DCMAKE_BUILD_TYPE=Release -DMSH_QUAL_ORIGINAL=${{ matrix.original }} -DMSH_QUAL_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build qbuild --config Release --parallel
+      - name: Generate and evaluate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python qualification/corpus.py qcorpus
+          exe=qbuild/msh_qual_portable
+          native=qbuild/msh_qual_original
+          if [ "$RUNNER_OS" = Windows ]; then
+            exe=qbuild/Release/msh_qual_portable.exe
+            native=qbuild/Release/msh_qual_original.exe
+          fi
+          args=()
+          if [ "${{ matrix.original }}" = ON ]; then args+=(--original "$native"); fi
+          python qualification/evaluate.py --portable "$exe" "${args[@]}" --source "$(git rev-parse HEAD)" --corpus qcorpus --out qevidence
+          python qualification/summarize.py qevidence/report.json
+      - name: Retain raw evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-${{ matrix.name }}
+          path: |
+            qevidence/
+            qcorpus/manifest.json
+            qcorpus/keys.bin
+            qbuild/CMakeCache.txt
+          if-no-files-found: warn
+          retention-days: 30
+  parity:
+    needs: reference
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: quality-*
+          path: artifacts
+      - name: Compare canonical bytes across all three builds
+        run: python qualification/summarize.py artifacts/quality-linux-gcc/qevidence/report.json artifacts/quality-windows-msvc/qevidence/report.json artifacts/quality-linux-clang-sanitized/qevidence/report.json

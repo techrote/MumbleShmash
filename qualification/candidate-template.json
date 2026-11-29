@@ -1,0 +1,52 @@
+{
+  "schema": "msh-candidate-registration-v1",
+  "disposition": "HOLD",
+  "algorithm_id": null,
+  "version": null,
+  "parent_lineage": {
+    "repository": null,
+    "commit": null,
+    "parent_algorithm": null,
+    "changed_stages": [],
+    "pseudocode": null
+  },
+  "implementation": {
+    "source_commit": null,
+    "binary_sha256": null,
+    "scalar_reference": null,
+    "accelerated_paths": [],
+    "feature_detection": null,
+    "fallback": null
+  },
+  "contract": {
+    "category": null,
+    "digest_bits": null,
+    "seed_bits": null,
+    "seed_semantics": null,
+    "byte_order": null,
+    "canonical_encoding": null,
+    "domain": null,
+    "supported_lengths": null,
+    "unsupported_behavior": null,
+    "streaming": null,
+    "independent_equality_verification": null,
+    "spatial_state_contract": null
+  },
+  "intended_application": null,
+  "maximum_population": null,
+  "collision_budget": null,
+  "known_vectors": [],
+  "qualification": {
+    "protocol_revision": null,
+    "corpus_ids": [],
+    "holdout_recipe": null,
+    "raw_evidence": [],
+    "test_results": [],
+    "known_failures": [],
+    "uncertainties": [],
+    "reviewer": null
+  },
+  "performance_evidence": null,
+  "licensing_review": null,
+  "owner_approval": null
+}
