@@ -34,7 +34,21 @@ Experimental high-performance, non-cryptographic hashing descended from Austin A
 - No security claims: retain cryptographic digests for provenance, adversarial integrity and authoritative content identity where required.
 - Never trade simulation correctness for an unverified speed claim.
 
-See [research charter](docs/RESEARCH_CHARTER.md), [roadmap](docs/ROADMAP.md), [qualification contract](docs/QUALIFICATION.md), [lineage](upstream/murmur3/README.md) and [CyberSand integration](integrations/cybersand/README.md) as the bootstrap is populated.
+## Build the pinned reference
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+This runs a small known-answer smoke test, not statistical qualification or performance measurement. [CI](https://github.com/techrote/MumbleShmash/actions) exercises the reference on Linux, Windows and macOS.
+
+## Research queue
+
+Start with [MSH-001: benchmarks](https://github.com/techrote/MumbleShmash/issues/1), [MSH-002: qualification](https://github.com/techrote/MumbleShmash/issues/2) and [MSH-006: CyberSand profiling](https://github.com/techrote/MumbleShmash/issues/6). See the [full issue queue](https://github.com/techrote/MumbleShmash/issues) for algorithm experiments, spatial research and the adoption gate.
+
+See [research charter](docs/RESEARCH_CHARTER.md), [roadmap](docs/ROADMAP.md), [qualification contract](docs/QUALIFICATION.md), [lineage](upstream/murmur3/README.md) and [CyberSand integration](integrations/cybersand/README.md) for the current research contracts.
 
 Original upstream: [aappleby/smhasher](https://github.com/aappleby/smhasher). Independent qualification target: [SMHasher3](https://github.com/fwojcik/smhasher3).
 
