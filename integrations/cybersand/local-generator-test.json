@@ -1,0 +1,11 @@
+{
+  "schema": "msh-cs-local-generator-test-v1",
+  "result": "PASS",
+  "command": "python /mnt/data/msh-cybersand/generate_workloads.py --selftest",
+  "stdout": "PASS: 72 synthetic cases regenerated, widths and digest controls checked",
+  "python": "3.13.5",
+  "host": "Linux x86_64 6.18.57",
+  "generator_sha256": "167492c13c2ae33ab37096c7bfb9e09b77218fa779afc0a4d685f69ad5f49f7d",
+  "scope": "synthetic generator; no engine build or timing",
+  "blocker": "git ls-remote https://github.com/techrote/cybersand.git refs/heads/main failed: Could not resolve host: github.com"
+}

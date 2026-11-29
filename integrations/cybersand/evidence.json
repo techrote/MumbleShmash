@@ -1,0 +1,908 @@
+{
+  "schema": "msh-cs-retained-evidence-v1",
+  "new_engine_measurements": false,
+  "source": "2e8d81dd9510657e537e52a6e9e493e9576bf89c",
+  "art": {
+    "original_report": "https://github.com/techrote/cybersand/blob/1cd4576ead2a28feada07a36677579b358c6073c/docs/audits/2026-11-25-art-workbench-collaborative-002/context-scan-comparison/context-scan-comparison.json",
+    "original_blob": "abe6730b425d92bea9512246a80515b97017f5d9",
+    "reported_sha256": "67b3b02688b461054409ec2e00d3eaf29b89e5803dd9247d3ad7d09d1fcd19ac",
+    "custody": "https://github.com/techrote/cybersand/blob/1cd4576ead2a28feada07a36677579b358c6073c/docs/audits/2026-11-25-art-workbench-collaborative-002/context-scan-comparison/execution.json",
+    "application": "3f56020b3a0ed59da2a8387788a89ffe342f34d8",
+    "baseline": "0e93cc9093aee4ddf7429c7b008a48ec87c06fd5",
+    "original_native_source": "2743f89a0df6f6afcf7484e859c10790d521e74b",
+    "host": "Linux 6.18.57; Intel Xeon Platinum 8573C; Godot 4.7 stable 5b4e0cb0f; 10206468 kB container RAM; no new live native or model calls",
+    "scope": "One-process alternating-order pure-value comparison over authenticated original native before planes and actual completed megaframe after plane.",
+    "checks": 168,
+    "failures": 0,
+    "outcomes": [
+      {
+        "id": "industrial_repair:before",
+        "captured_cells": 49152,
+        "nonempty_cells": 3889,
+        "bytes": 196608,
+        "samples": [
+          {
+            "iteration": 0,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 20489,
+              "material_hash_us": 777,
+              "native_scan_us": 18886
+            },
+            "candidate": {
+              "total_us": 5735,
+              "material_hash_us": 761,
+              "native_scan_us": 4167
+            }
+          },
+          {
+            "iteration": 1,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 19920,
+              "material_hash_us": 770,
+              "native_scan_us": 18360
+            },
+            "candidate": {
+              "total_us": 5725,
+              "material_hash_us": 766,
+              "native_scan_us": 4234
+            }
+          },
+          {
+            "iteration": 2,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 19793,
+              "material_hash_us": 767,
+              "native_scan_us": 18260
+            },
+            "candidate": {
+              "total_us": 6056,
+              "material_hash_us": 781,
+              "native_scan_us": 4528
+            }
+          },
+          {
+            "iteration": 3,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 20889,
+              "material_hash_us": 858,
+              "native_scan_us": 18621
+            },
+            "candidate": {
+              "total_us": 5890,
+              "material_hash_us": 779,
+              "native_scan_us": 4361
+            }
+          },
+          {
+            "iteration": 4,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 22360,
+              "material_hash_us": 794,
+              "native_scan_us": 20804
+            },
+            "candidate": {
+              "total_us": 5913,
+              "material_hash_us": 776,
+              "native_scan_us": 4440
+            }
+          },
+          {
+            "iteration": 5,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 19287,
+              "material_hash_us": 779,
+              "native_scan_us": 17825
+            },
+            "candidate": {
+              "total_us": 5698,
+              "material_hash_us": 799,
+              "native_scan_us": 4088
+            }
+          },
+          {
+            "iteration": 6,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 20089,
+              "material_hash_us": 778,
+              "native_scan_us": 18552
+            },
+            "candidate": {
+              "total_us": 5896,
+              "material_hash_us": 791,
+              "native_scan_us": 4262
+            }
+          },
+          {
+            "iteration": 7,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 20953,
+              "material_hash_us": 778,
+              "native_scan_us": 19443
+            },
+            "candidate": {
+              "total_us": 6544,
+              "material_hash_us": 869,
+              "native_scan_us": 4813
+            }
+          }
+        ],
+        "arms": [
+          {
+            "arm": "baseline",
+            "median_total_us": 20289,
+            "median_material_hash_us": 778,
+            "median_of_paired_phase_fractions": 0.03869114018921022,
+            "min_fraction": 0.03550983899821109,
+            "max_fraction": 0.04107424960505529,
+            "hypothetical_4x": 1.0298855856808176,
+            "hypothetical_infinite": 1.040248396542216
+          },
+          {
+            "arm": "candidate",
+            "median_total_us": 5893,
+            "median_material_hash_us": 780,
+            "median_of_paired_phase_fractions": 0.13274369141994743,
+            "min_fraction": 0.12896301188903567,
+            "max_fraction": 0.14022464022464023,
+            "hypothetical_4x": 1.1105654145144823,
+            "hypothetical_infinite": 1.1530616613643168
+          }
+        ]
+      },
+      {
+        "id": "stopped_workshop:before",
+        "captured_cells": 98304,
+        "nonempty_cells": 3830,
+        "bytes": 393216,
+        "samples": [
+          {
+            "iteration": 0,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 40465,
+              "material_hash_us": 1618,
+              "native_scan_us": 38170
+            },
+            "candidate": {
+              "total_us": 10239,
+              "material_hash_us": 1537,
+              "native_scan_us": 8054
+            }
+          },
+          {
+            "iteration": 1,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 40393,
+              "material_hash_us": 1551,
+              "native_scan_us": 38131
+            },
+            "candidate": {
+              "total_us": 10745,
+              "material_hash_us": 1756,
+              "native_scan_us": 8214
+            }
+          },
+          {
+            "iteration": 2,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 39846,
+              "material_hash_us": 1600,
+              "native_scan_us": 37465
+            },
+            "candidate": {
+              "total_us": 10695,
+              "material_hash_us": 1642,
+              "native_scan_us": 8373
+            }
+          },
+          {
+            "iteration": 3,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 38922,
+              "material_hash_us": 1541,
+              "native_scan_us": 36714
+            },
+            "candidate": {
+              "total_us": 10331,
+              "material_hash_us": 1607,
+              "native_scan_us": 8013
+            }
+          },
+          {
+            "iteration": 4,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 40016,
+              "material_hash_us": 1519,
+              "native_scan_us": 37834
+            },
+            "candidate": {
+              "total_us": 10004,
+              "material_hash_us": 1512,
+              "native_scan_us": 7853
+            }
+          },
+          {
+            "iteration": 5,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 38663,
+              "material_hash_us": 1507,
+              "native_scan_us": 36386
+            },
+            "candidate": {
+              "total_us": 10299,
+              "material_hash_us": 1525,
+              "native_scan_us": 8075
+            }
+          },
+          {
+            "iteration": 6,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 41650,
+              "material_hash_us": 1548,
+              "native_scan_us": 39421
+            },
+            "candidate": {
+              "total_us": 10781,
+              "material_hash_us": 1767,
+              "native_scan_us": 8330
+            }
+          },
+          {
+            "iteration": 7,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 38342,
+              "material_hash_us": 1978,
+              "native_scan_us": 35643
+            },
+            "candidate": {
+              "total_us": 11850,
+              "material_hash_us": 1620,
+              "native_scan_us": 9503
+            }
+          }
+        ],
+        "arms": [
+          {
+            "arm": "baseline",
+            "median_total_us": 39931,
+            "median_material_hash_us": 1549.5,
+            "median_of_paired_phase_fractions": 0.03928491931341123,
+            "min_fraction": 0.03716686674669868,
+            "max_fraction": 0.05158833654999739,
+            "hypothetical_4x": 1.0303581526686267,
+            "hypothetical_infinite": 1.0408913319913078
+          },
+          {
+            "arm": "candidate",
+            "median_total_us": 10513,
+            "median_material_hash_us": 1613.5,
+            "median_of_paired_phase_fractions": 0.15233461547592275,
+            "min_fraction": 0.13670886075949368,
+            "max_fraction": 0.16389945274093312,
+            "hypothetical_4x": 1.128987960082032,
+            "hypothetical_infinite": 1.1797107894897125
+          }
+        ]
+      },
+      {
+        "id": "staged_megaframe:before",
+        "captured_cells": 262144,
+        "nonempty_cells": 10220,
+        "bytes": 1048576,
+        "samples": [
+          {
+            "iteration": 0,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 109435,
+              "material_hash_us": 4280,
+              "native_scan_us": 104033
+            },
+            "candidate": {
+              "total_us": 29960,
+              "material_hash_us": 5126,
+              "native_scan_us": 23780
+            }
+          },
+          {
+            "iteration": 1,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 106532,
+              "material_hash_us": 4328,
+              "native_scan_us": 101212
+            },
+            "candidate": {
+              "total_us": 29610,
+              "material_hash_us": 4355,
+              "native_scan_us": 24382
+            }
+          },
+          {
+            "iteration": 2,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 105164,
+              "material_hash_us": 4414,
+              "native_scan_us": 99797
+            },
+            "candidate": {
+              "total_us": 27480,
+              "material_hash_us": 4493,
+              "native_scan_us": 21918
+            }
+          },
+          {
+            "iteration": 3,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 120543,
+              "material_hash_us": 4884,
+              "native_scan_us": 114294
+            },
+            "candidate": {
+              "total_us": 27173,
+              "material_hash_us": 4244,
+              "native_scan_us": 22110
+            }
+          },
+          {
+            "iteration": 4,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 104842,
+              "material_hash_us": 4582,
+              "native_scan_us": 99438
+            },
+            "candidate": {
+              "total_us": 27623,
+              "material_hash_us": 4532,
+              "native_scan_us": 22241
+            }
+          },
+          {
+            "iteration": 5,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 106454,
+              "material_hash_us": 4374,
+              "native_scan_us": 101290
+            },
+            "candidate": {
+              "total_us": 26917,
+              "material_hash_us": 4193,
+              "native_scan_us": 21953
+            }
+          },
+          {
+            "iteration": 6,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 106903,
+              "material_hash_us": 4372,
+              "native_scan_us": 101551
+            },
+            "candidate": {
+              "total_us": 30248,
+              "material_hash_us": 4303,
+              "native_scan_us": 25040
+            }
+          },
+          {
+            "iteration": 7,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 106726,
+              "material_hash_us": 4215,
+              "native_scan_us": 101690
+            },
+            "candidate": {
+              "total_us": 26993,
+              "material_hash_us": 4158,
+              "native_scan_us": 21953
+            }
+          }
+        ],
+        "arms": [
+          {
+            "arm": "baseline",
+            "median_total_us": 106629,
+            "median_material_hash_us": 4373,
+            "median_of_paired_phase_fractions": 0.04076158926244694,
+            "min_fraction": 0.03910997395714351,
+            "max_fraction": 0.043703859140420825,
+            "hypothetical_4x": 1.0315352625101262,
+            "hypothetical_infinite": 1.0424937000084322
+          },
+          {
+            "arm": "candidate",
+            "median_total_us": 27551.5,
+            "median_material_hash_us": 4329,
+            "median_of_paired_phase_fractions": 0.15597980423828536,
+            "min_fraction": 0.14225733932822004,
+            "max_fraction": 0.17109479305740988,
+            "hypothetical_4x": 1.1324834048428738,
+            "hypothetical_infinite": 1.1848057724466132
+          }
+        ]
+      },
+      {
+        "id": "xeno_vault:before",
+        "captured_cells": 98304,
+        "nonempty_cells": 3830,
+        "bytes": 393216,
+        "samples": [
+          {
+            "iteration": 0,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 38238,
+              "material_hash_us": 1620,
+              "native_scan_us": 35752
+            },
+            "candidate": {
+              "total_us": 10917,
+              "material_hash_us": 1540,
+              "native_scan_us": 8585
+            }
+          },
+          {
+            "iteration": 1,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 42977,
+              "material_hash_us": 1683,
+              "native_scan_us": 40449
+            },
+            "candidate": {
+              "total_us": 10603,
+              "material_hash_us": 1692,
+              "native_scan_us": 8189
+            }
+          },
+          {
+            "iteration": 2,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 39582,
+              "material_hash_us": 1516,
+              "native_scan_us": 37319
+            },
+            "candidate": {
+              "total_us": 9998,
+              "material_hash_us": 1526,
+              "native_scan_us": 7768
+            }
+          },
+          {
+            "iteration": 3,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 40906,
+              "material_hash_us": 1571,
+              "native_scan_us": 38546
+            },
+            "candidate": {
+              "total_us": 10465,
+              "material_hash_us": 1533,
+              "native_scan_us": 8253
+            }
+          },
+          {
+            "iteration": 4,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 38206,
+              "material_hash_us": 1522,
+              "native_scan_us": 36020
+            },
+            "candidate": {
+              "total_us": 10794,
+              "material_hash_us": 1690,
+              "native_scan_us": 8400
+            }
+          },
+          {
+            "iteration": 5,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 42980,
+              "material_hash_us": 1546,
+              "native_scan_us": 40735
+            },
+            "candidate": {
+              "total_us": 10555,
+              "material_hash_us": 1516,
+              "native_scan_us": 8359
+            }
+          },
+          {
+            "iteration": 6,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 41379,
+              "material_hash_us": 1674,
+              "native_scan_us": 38827
+            },
+            "candidate": {
+              "total_us": 10665,
+              "material_hash_us": 1619,
+              "native_scan_us": 8287
+            }
+          },
+          {
+            "iteration": 7,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 39795,
+              "material_hash_us": 1580,
+              "native_scan_us": 37489
+            },
+            "candidate": {
+              "total_us": 10831,
+              "material_hash_us": 1540,
+              "native_scan_us": 8241
+            }
+          }
+        ],
+        "arms": [
+          {
+            "arm": "baseline",
+            "median_total_us": 40350.5,
+            "median_material_hash_us": 1575.5,
+            "median_of_paired_phase_fractions": 0.03943198076216885,
+            "min_fraction": 0.03597021870637506,
+            "max_fraction": 0.042366232543543075,
+            "hypothetical_4x": 1.0304752604855167,
+            "hypothetical_infinite": 1.0410506908125636
+          },
+          {
+            "arm": "candidate",
+            "median_total_us": 10634,
+            "median_material_hash_us": 1540,
+            "median_of_paired_phase_fractions": 0.14914663192043487,
+            "min_fraction": 0.14106439498030596,
+            "max_fraction": 0.1595774780722437,
+            "hypothetical_4x": 1.1259485786679433,
+            "hypothetical_infinite": 1.175290640568385
+          }
+        ]
+      },
+      {
+        "id": "staged_megaframe:after",
+        "captured_cells": 262144,
+        "nonempty_cells": 106957,
+        "bytes": 1048576,
+        "samples": [
+          {
+            "iteration": 0,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 111035,
+              "material_hash_us": 4844,
+              "native_scan_us": 105061
+            },
+            "candidate": {
+              "total_us": 32706,
+              "material_hash_us": 4411,
+              "native_scan_us": 27337
+            }
+          },
+          {
+            "iteration": 1,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 108815,
+              "material_hash_us": 4365,
+              "native_scan_us": 103445
+            },
+            "candidate": {
+              "total_us": 32481,
+              "material_hash_us": 4313,
+              "native_scan_us": 27353
+            }
+          },
+          {
+            "iteration": 2,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 114456,
+              "material_hash_us": 4213,
+              "native_scan_us": 109353
+            },
+            "candidate": {
+              "total_us": 32385,
+              "material_hash_us": 4077,
+              "native_scan_us": 27475
+            }
+          },
+          {
+            "iteration": 3,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 108995,
+              "material_hash_us": 4184,
+              "native_scan_us": 103931
+            },
+            "candidate": {
+              "total_us": 31523,
+              "material_hash_us": 4264,
+              "native_scan_us": 26463
+            }
+          },
+          {
+            "iteration": 4,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 108461,
+              "material_hash_us": 4843,
+              "native_scan_us": 102684
+            },
+            "candidate": {
+              "total_us": 33280,
+              "material_hash_us": 4469,
+              "native_scan_us": 27910
+            }
+          },
+          {
+            "iteration": 5,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 121929,
+              "material_hash_us": 4978,
+              "native_scan_us": 114303
+            },
+            "candidate": {
+              "total_us": 33527,
+              "material_hash_us": 5357,
+              "native_scan_us": 27375
+            }
+          },
+          {
+            "iteration": 6,
+            "order": [
+              "baseline",
+              "candidate"
+            ],
+            "baseline": {
+              "total_us": 110422,
+              "material_hash_us": 7505,
+              "native_scan_us": 102034
+            },
+            "candidate": {
+              "total_us": 35451,
+              "material_hash_us": 4485,
+              "native_scan_us": 30002
+            }
+          },
+          {
+            "iteration": 7,
+            "order": [
+              "candidate",
+              "baseline"
+            ],
+            "baseline": {
+              "total_us": 115646,
+              "material_hash_us": 4676,
+              "native_scan_us": 109794
+            },
+            "candidate": {
+              "total_us": 31577,
+              "material_hash_us": 4156,
+              "native_scan_us": 26634
+            }
+          }
+        ],
+        "arms": [
+          {
+            "arm": "baseline",
+            "median_total_us": 110728.5,
+            "median_material_hash_us": 4759.5,
+            "median_of_paired_phase_fractions": 0.040630388063283826,
+            "min_fraction": 0.03680890473194939,
+            "max_fraction": 0.06796652840919382,
+            "hypothetical_4x": 1.0314305681842444,
+            "hypothetical_infinite": 1.0423511309486462
+          },
+          {
+            "arm": "candidate",
+            "median_total_us": 32593.5,
+            "median_material_hash_us": 4362,
+            "median_of_paired_phase_fractions": 0.13353508820911278,
+            "min_fraction": 0.12589161648911534,
+            "max_fraction": 0.15978166850598025,
+            "hypothetical_4x": 1.1112979525947608,
+            "hypothetical_infinite": 1.1541148249536273
+          }
+        ]
+      }
+    ]
+  },
+  "workbench": {
+    "source": "8d0c53bc2d96f72d5d936b55e656af58be865402",
+    "report": "https://github.com/techrote/cybersand/blob/8d0c53bc2d96f72d5d936b55e656af58be865402/docs/audits/2026-11-29-workbench-native-admission-phases.md#L1-L170",
+    "scope": "retained audit summary; individual raw witness receipts not recovered in this mission",
+    "host": "Windows 11 / Ryzen 5 5600X / TITAN RTX via ANGLE D3D11, WSL Ubuntu 24.04 builds; local godot-cpp differs from CI, exact runtime not published",
+    "offline": {
+      "environment": "WSL g++ -O3; prepared 2048² World, reported 1.52M nonempty",
+      "gather_ms": 45,
+      "payload_sha256_ms": 122,
+      "physical_hash_ms": 48,
+      "accelerated_payload_sha256_ms": [
+        28,
+        31
+      ],
+      "raw_sha256_34_9_MB_ms_before": 130,
+      "raw_sha256_34_9_MB_ms_after": [
+        19,
+        25
+      ],
+      "builder_ms_before": 666,
+      "builder_ms_after": 276
+    },
+    "windows": {
+      "owner_admission_recording_on_ms_before": [
+        924.6,
+        952.9
+      ],
+      "after_first_changes": [
+        799.8,
+        780.8
+      ],
+      "before_sha_pair": [
+        743,
+        757
+      ],
+      "sha_pair": [
+        682,
+        696
+      ],
+      "before_payload_pair": [
+        746,
+        716
+      ],
+      "payload_pair": [
+        706,
+        720
+      ],
+      "residual_admission_reported_ms": [
+        630,
+        720
+      ],
+      "retained_guard_ms": 57,
+      "commit_native_ms": 73,
+      "commit_turn_ms": 123,
+      "physical_hash_calls_per_spawn_reported": 3
+    },
+    "limits": "Different arms and scopes. Do not sum medians or attribute entire capture time to hash. No new owner measurements; source-matched CI required. FNV-style seed verified against main, not standard basis."
+  }
+}
