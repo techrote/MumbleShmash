@@ -1,6 +1,8 @@
 name: Reference smoke
 on:
   push:
+    branches-ignore:
+      - integration/msh-candidate-selection-001
   pull_request:
   workflow_dispatch:
 permissions:
@@ -15,6 +17,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Verify pinned upstream Git blob identities
         shell: bash
         run: |

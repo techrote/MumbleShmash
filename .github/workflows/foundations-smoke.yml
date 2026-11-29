@@ -2,6 +2,7 @@ name: Foundations integration smoke
 on:
   pull_request:
     paths:
+      - 'experiments/candidate-portfolio.json'
       - 'integrations/cybersand/**'
       - 'docs/FOUNDATIONS-001-HANDOVER.md'
       - '.github/workflows/foundations-smoke.yml'
@@ -61,3 +62,13 @@ jobs:
         run: |
           set -euo pipefail
           c++ -std=c++20 -Wall -Wextra -Wpedantic -I"$RUNNER_TEMP/cybersand/native/include" -fsyntax-only integrations/cybersand/native_hash_probe.cpp
+  candidate-portfolio:
+    if: github.head_ref == 'integration/msh-candidate-selection-001'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - run: python experiments/check_candidate_portfolio.py
