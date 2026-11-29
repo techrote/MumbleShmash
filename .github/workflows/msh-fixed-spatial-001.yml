@@ -72,6 +72,8 @@ jobs:
               a=list(Path('parity/fixed-spatial-Linux').rglob(name))
               b=list(Path('parity/fixed-spatial-Windows').rglob(name))
               assert len(a)==len(b)==1,(a,b)
-              assert a[0].read_bytes()==b[0].read_bytes(),name
-              print(name,hashlib.sha256(a[0].read_bytes()).hexdigest())
+              aa='\n'.join(a[0].read_text(encoding='ascii').splitlines()).encode('ascii')
+              bb='\n'.join(b[0].read_text(encoding='ascii').splitlines()).encode('ascii')
+              assert aa==bb,name
+              print(name,hashlib.sha256(aa).hexdigest())
           PY

@@ -1,0 +1,430 @@
+[
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "repository": "https://github.com/aappleby/smhasher",
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "domain and length tag",
+        "independent word lanes",
+        "64-bit finalizer"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "fixed.hpp:fixed_reference",
+      "accelerated_paths": [
+        "fixed_unchecked template (same ID)"
+      ],
+      "feature_detection": "compile-time endian, portable LE load fallback",
+      "fallback": "explicit LE byte loads; no ISA dependency"
+    },
+    "contract": {
+      "category": "fixed-domain",
+      "digest_bits": 64,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "unsupported_behavior": "reject",
+      "streaming": false,
+      "independent_equality_verification": "required for any reuse",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "state-cell",
+      "supported_lengths": [
+        8
+      ]
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-fixed64-state-cell-v1",
+    "maximum_population": "unknown actual engine frequency/population; bounded synthetic tests only",
+    "collision_budget": "no authoritative collision tolerance established; exact independent equality for reuse",
+    "known_vectors": [
+      {
+        "input": "incrementing bytes 0..7",
+        "digest_u64_hex": "f3b5b79f8e2cf3b9"
+      }
+    ]
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "repository": "https://github.com/aappleby/smhasher",
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "domain and length tag",
+        "independent word lanes",
+        "64-bit finalizer"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "fixed.hpp:fixed_reference",
+      "accelerated_paths": [
+        "fixed_unchecked template (same ID)"
+      ],
+      "feature_detection": "compile-time endian, portable LE load fallback",
+      "fallback": "explicit LE byte loads; no ISA dependency"
+    },
+    "contract": {
+      "category": "fixed-domain",
+      "digest_bits": 64,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "unsupported_behavior": "reject",
+      "streaming": false,
+      "independent_equality_verification": "required for any reuse",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "coord",
+      "supported_lengths": [
+        16
+      ]
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-fixed64-coord-v1",
+    "maximum_population": "unknown actual engine frequency/population; bounded synthetic tests only",
+    "collision_budget": "no authoritative collision tolerance established; exact independent equality for reuse",
+    "known_vectors": [
+      {
+        "input": "incrementing bytes 0..15",
+        "digest_u64_hex": "28f61062dcc99299"
+      }
+    ]
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "repository": "https://github.com/aappleby/smhasher",
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "domain and length tag",
+        "independent word lanes",
+        "64-bit finalizer"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "fixed.hpp:fixed_reference",
+      "accelerated_paths": [
+        "fixed_unchecked template (same ID)"
+      ],
+      "feature_detection": "compile-time endian, portable LE load fallback",
+      "fallback": "explicit LE byte loads; no ISA dependency"
+    },
+    "contract": {
+      "category": "fixed-domain",
+      "digest_bits": 64,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "unsupported_behavior": "reject",
+      "streaming": false,
+      "independent_equality_verification": "required for any reuse",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "content-cell",
+      "supported_lengths": [
+        23
+      ]
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-fixed64-content-cell-v1",
+    "maximum_population": "unknown actual engine frequency/population; bounded synthetic tests only",
+    "collision_budget": "no authoritative collision tolerance established; exact independent equality for reuse",
+    "known_vectors": [
+      {
+        "input": "incrementing bytes 0..22",
+        "digest_u64_hex": "6e05d033f9e6899e"
+      }
+    ]
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "repository": "https://github.com/aappleby/smhasher",
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "domain and length tag",
+        "independent word lanes",
+        "64-bit finalizer"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "fixed.hpp:fixed_reference",
+      "accelerated_paths": [
+        "fixed_unchecked template (same ID)"
+      ],
+      "feature_detection": "compile-time endian, portable LE load fallback",
+      "fallback": "explicit LE byte loads; no ISA dependency"
+    },
+    "contract": {
+      "category": "fixed-domain",
+      "digest_bits": 64,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "unsupported_behavior": "reject",
+      "streaming": false,
+      "independent_equality_verification": "required for any reuse",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "physical-cell",
+      "supported_lengths": [
+        32
+      ]
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-fixed64-physical-cell-v1",
+    "maximum_population": "unknown actual engine frequency/population; bounded synthetic tests only",
+    "collision_budget": "no authoritative collision tolerance established; exact independent equality for reuse",
+    "known_vectors": [
+      {
+        "input": "incrementing bytes 0..31",
+        "digest_u64_hex": "31606a060019103b"
+      }
+    ]
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "repository": "https://github.com/aappleby/smhasher",
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "domain and length tag",
+        "independent word lanes",
+        "64-bit finalizer"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "fixed.hpp:fixed_reference",
+      "accelerated_paths": [
+        "fixed_unchecked template (same ID)"
+      ],
+      "feature_detection": "compile-time endian, portable LE load fallback",
+      "fallback": "explicit LE byte loads; no ISA dependency"
+    },
+    "contract": {
+      "category": "fixed-domain",
+      "digest_bits": 64,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "unsupported_behavior": "reject",
+      "streaming": false,
+      "independent_equality_verification": "required for any reuse",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "inertial-cell",
+      "supported_lengths": [
+        38
+      ]
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-fixed64-inertial-cell-v1",
+    "maximum_population": "unknown actual engine frequency/population; bounded synthetic tests only",
+    "collision_budget": "no authoritative collision tolerance established; exact independent equality for reuse",
+    "known_vectors": [
+      {
+        "input": "incrementing bytes 0..37",
+        "digest_u64_hex": "27bc2f1360278ba0"
+      }
+    ]
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "repository": "https://github.com/aappleby/smhasher",
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "domain and length tag",
+        "independent word lanes",
+        "64-bit finalizer"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "fixed.hpp:fixed_reference",
+      "accelerated_paths": [
+        "fixed_unchecked template (same ID)"
+      ],
+      "feature_detection": "compile-time endian, portable LE load fallback",
+      "fallback": "explicit LE byte loads; no ISA dependency"
+    },
+    "contract": {
+      "category": "fixed-domain",
+      "digest_bits": 64,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "unsupported_behavior": "reject",
+      "streaming": false,
+      "independent_equality_verification": "required for any reuse",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "proposal40",
+      "supported_lengths": [
+        40
+      ]
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-fixed64-proposal40-v1",
+    "maximum_population": "unknown actual engine frequency/population; bounded synthetic tests only",
+    "collision_budget": "no authoritative collision tolerance established; exact independent equality for reuse",
+    "known_vectors": [
+      {
+        "input": "incrementing bytes 0..39",
+        "digest_u64_hex": "521b857e953e4e3a"
+      }
+    ]
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+      "parent_algorithm": "MurmurHash3_x64_128",
+      "changed_stages": [
+        "hierarchical wire encoding; mixer unchanged"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "spatial.hpp:World::full",
+      "accelerated_paths": [
+        "World::incremental (same root)"
+      ],
+      "fallback": "invalidate_all + verified full recompute"
+    },
+    "contract": {
+      "category": "spatial",
+      "digest_bits": 128,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "bounded synthetic square spatial model",
+      "supported_lengths": "variable node lengths; specified by count/role",
+      "unsupported_behavior": "reject unsupported geometry/mixer",
+      "streaming": false,
+      "independent_equality_verification": "required for reuse; no authoritative reuse",
+      "spatial_state_contract": "SCHEMA.md"
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-spatial-murmur128-v1",
+    "maximum_population": "4096 chunks, 8192^2 cells; actual engine configuration unknown",
+    "collision_budget": "not established for authority",
+    "known_vectors": "canonical parity.txt exact-head artifacts; no independent root KAT yet"
+  },
+  {
+    "schema": "msh-candidate-registration-v1",
+    "disposition": "HOLD",
+    "version": 1,
+    "parent_lineage": {
+      "commit": "e626a72bc2321cd320e953a0ccf1584cad60f363",
+      "parent_algorithm": "XXH3_128bits",
+      "changed_stages": [
+        "hierarchical wire encoding; mixer unchanged"
+      ]
+    },
+    "implementation": {
+      "scalar_reference": "spatial.hpp:World::full",
+      "accelerated_paths": [
+        "World::incremental (same root)"
+      ],
+      "fallback": "invalidate_all + verified full recompute"
+    },
+    "contract": {
+      "category": "spatial",
+      "digest_bits": 128,
+      "seed_bits": 0,
+      "seed_semantics": "zero only",
+      "byte_order": "little-endian",
+      "canonical_encoding": "SCHEMA.md",
+      "domain": "bounded synthetic square spatial model",
+      "supported_lengths": "variable node lengths; specified by count/role",
+      "unsupported_behavior": "reject unsupported geometry/mixer",
+      "streaming": false,
+      "independent_equality_verification": "required for reuse; no authoritative reuse",
+      "spatial_state_contract": "SCHEMA.md"
+    },
+    "qualification": {
+      "protocol_revision": "qualification/PROTOCOL.md v1",
+      "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
+      "test_results": "see exact-head workflow and artifacts; no full quality promotion",
+      "reviewer": "same-session second pass only; external NOT_RUN"
+    },
+    "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
+    "licensing_review": "HOLD; no new license selected",
+    "owner_approval": null,
+    "algorithm_id": "msh-spatial-xxh128-v1",
+    "maximum_population": "4096 chunks, 8192^2 cells; actual engine configuration unknown",
+    "collision_budget": "not established for authority",
+    "known_vectors": "canonical parity.txt exact-head artifacts; no independent root KAT yet"
+  }
+]
