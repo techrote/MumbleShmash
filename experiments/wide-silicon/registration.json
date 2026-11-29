@@ -13,7 +13,8 @@
   "implementations": [
     {
       "id": "wide-m32-serial-v1",
-      "source": "wide.cpp"
+      "source": "wide.cpp",
+      "description": "memcpy exact 4-byte LE load on LE host; explicit byte assembly on other hosts"
     },
     {
       "id": "wide-m32-interleaved-v1",
@@ -28,6 +29,13 @@
     {
       "id": "wide-m32-masked-v1",
       "source": "wide.cpp"
+    },
+    {
+      "id": "wide-m32-avx2x8-direct-v1",
+      "source": "avx2.cpp",
+      "requires": "same guard as staged AVX2",
+      "fallback": "interleaved and scalar remainder",
+      "description": "memcpy-safe exact 4-byte loads packed explicitly; same digest"
     }
   ],
   "contract": {

@@ -71,5 +71,5 @@ def main():
         for k,rows in sorted(groups.items()):
             ns=[r[0] for r in rows];rates=[r[1] for r in rows];m=statistics.median(ns)
             w.writerow([*k,len(rows),m,statistics.median(abs(x-m) for x in ns),*( [statistics.median(rates),min(rates),max(rates)] if int(k[5]) else ["","",""] )])
-    meta["raw_sha256"]={f.name:sha(f) for f in sorted(out.glob("*.csv"))};save()
+    meta["raw_sha256"]={f.name:sha(f) for f in sorted([*out.glob("*.csv"),*out.glob("*.tsv")])};save()
 if __name__=="__main__":main()

@@ -1,12 +1,16 @@
 #include "wide.hpp"
 #include <bit>
+#include <cstring>
 #if defined(WIDE_X86) && defined(_MSC_VER)
 #include <intrin.h>
 #elif defined(WIDE_X86)
 #include <cpuid.h>
 #endif
 namespace wide {
-static uint32_t load(const byte* p){return uint32_t(p[0])|uint32_t(p[1])<<8|uint32_t(p[2])<<16|uint32_t(p[3])<<24;}
+static uint32_t load(const byte* p){
+ if constexpr(std::endian::native==std::endian::little){uint32_t v;std::memcpy(&v,p,4);return v;}
+ return uint32_t(p[0])|uint32_t(p[1])<<8|uint32_t(p[2])<<16|uint32_t(p[3])<<24;
+}
 static uint32_t key(uint32_t k){return std::rotl(k*0xcc9e2d51u,15)*0x1b873593u;}
 static uint32_t step(uint32_t h,uint32_t k){return std::rotl(h^key(k),13)*5u+0xe6546b64u;}
 static uint32_t finish(uint32_t h,const byte* p,size_t tail,size_t n){
@@ -42,11 +46,11 @@ Features features(){
 #endif
  return f;}();return result;
 }
-const char* selected(Path p){if(p==Path::serial)return "scalar-serial";if(p==Path::automatic&&features().avx2)return "avx2-eight";return p==Path::masked?"scalar-interleaved-masked":"scalar-interleaved";}
+const char* selected(Path p){if(p==Path::serial)return "scalar-serial";if(p==Path::automatic&&features().avx2)return "avx2-eight";if(p==Path::direct&&features().avx2)return "avx2-direct-eight";if(p==Path::direct)return "scalar-interleaved-direct-fallback";return p==Path::masked?"scalar-interleaved-masked":"scalar-interleaved";}
 void batch(const byte* p,size_t n,size_t stride,size_t count,uint32_t seed,uint32_t* out,Path path){
  size_t j=0; if(path!=Path::serial)for(;count-j>=8;j+=8){
 #ifdef WIDE_X86
- if(path==Path::automatic&&features().avx2)avx8(p+j*stride,n,stride,seed,out+j);else
+ if(path==Path::direct&&features().avx2)avx8_direct(p+j*stride,n,stride,seed,out+j);else if(path==Path::automatic&&features().avx2)avx8(p+j*stride,n,stride,seed,out+j);else
 #endif
  inter8(p+j*stride,n,stride,seed,out+j);
  }for(;j<count;++j)out[j]=scalar(p+j*stride,n,seed);

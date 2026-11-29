@@ -38,7 +38,7 @@ int main(int argc,char** argv){
  if(argc>1&&!full&&!fixture&&std::string(argv[1])!="quick")return 2;
  auto cpu=mshbench::cpu_features();auto f=features();auto reg=mshbench::registry(cpu);mshbench::check_known_answers(reg);
  std::cerr<<"CPU "<<cpu.brand<<" avx2_os="<<f.avx2<<" aes="<<f.aes<<" pclmul="<<f.pclmul<<" seed=0\n";
- std::vector<Method> methods={{"murmur3-x86-32","original-direct",32,Path::serial,nullptr,true},{"murmur3-x86-32","scalar-serial",32,Path::serial},{"murmur3-x86-32","scalar-interleaved",32,Path::interleaved},{"murmur3-x86-32",std::string("auto:")+selected(Path::automatic),32,Path::automatic},{"murmur3-x86-32",selected(Path::masked),32,Path::masked}};
+ std::vector<Method> methods={{"murmur3-x86-32","original-direct",32,Path::serial,nullptr,true},{"murmur3-x86-32","scalar-serial",32,Path::serial},{"murmur3-x86-32","scalar-interleaved",32,Path::interleaved},{"murmur3-x86-32",std::string("auto:")+selected(Path::automatic),32,Path::automatic},{"murmur3-x86-32",selected(Path::masked),32,Path::masked},{"murmur3-x86-32",selected(Path::direct),32,Path::direct}};
  for(auto& a:reg){std::string id=a.id;if(id=="murmur3-x86-32"||id=="murmur3-x64-128"||id=="murmur3-x86-128"||id=="xxh3-64"||id=="xxh3-128"||id=="rapidhash-64-fast"||id=="crc32c-sse42"||id=="sha256-sha-ni-direct"){
  std::cerr<<"registry "<<id<<" "<<(a.hash?a.dispatch:a.missing)<<"\n";if(a.hash)methods.push_back({id,std::string("registry:")+a.dispatch,a.bits,Path::serial,&a});}}
  std::cout<<"workload,algorithm,implementation,bits,length,stride,working_set_label,batch,trial,calls,bytes,elapsed_ns,witness\n";

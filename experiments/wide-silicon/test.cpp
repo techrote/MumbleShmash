@@ -28,13 +28,13 @@ int main(){
  for(uint32_t seed:{0u,1u,0xffffffffu,0x89abcdefu}){
  uint32_t ref[17],got[18];
  for(size_t j=0;j<count;++j){ref[j]=scalar(p+j*stride,n,seed);canonical=canonical*0x9e3779b185ebca87ull+ref[j];if constexpr(std::endian::native==std::endian::little)req(ref[j]==original(p+j*stride,n,seed));}
- for(size_t c:{0u,1u,2u,4u,7u,8u,9u,15u,16u,17u})for(Path path:{Path::serial,Path::interleaved,Path::automatic,Path::masked}){
+ for(size_t c:{0u,1u,2u,4u,7u,8u,9u,15u,16u,17u})for(Path path:{Path::serial,Path::interleaved,Path::automatic,Path::masked,Path::direct}){
  std::fill_n(got,18,0xdeadbeefu);batch(p,n,stride,c,seed,got,path);
  for(size_t j=0;j<c;++j){req(got[j]==ref[j]);++comparisons;}req(got[c]==0xdeadbeefu);}
  }}
  for(size_t n:{4095u,4096u,4097u,65537u,1048576u}){
- std::vector<byte> p(8*n+1);for(auto& b:p)b=byte(rnd());uint32_t got[8];batch(p.data()+1,n,n,8,7,got,Path::automatic);
- for(size_t j=0;j<8;++j)req(got[j]==scalar(p.data()+1+j*n,n,7));}
+ std::vector<byte> p(8*n+1);for(auto& b:p)b=byte(rnd());uint32_t got[8];for(Path path:{Path::automatic,Path::direct}){batch(p.data()+1,n,n,8,7,got,path);
+ for(size_t j=0;j<8;++j)req(got[j]==scalar(p.data()+1+j*n,n,7));}}
  auto f=features();
 #ifdef WIDE_X86
  if(f.avx2)for(int i=0;i<10000;++i){uint64_t a[4],b[4],c[4];for(auto& x:a)x=rnd();for(auto& x:b)x=rnd();mul64x4(a,b,c);for(int j=0;j<4;++j)req(c[j]==a[j]*b[j]);}
