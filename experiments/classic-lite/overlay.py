@@ -43,6 +43,9 @@ def main():
     path.write_text(s,encoding="utf-8",newline="\n")
     path=bench/"main.cpp"
     s=replace(path.read_text(encoding="utf-8"),"17,24,31,32,33,63","17,23,24,31,32,33,38,40,63")
+    s=replace(s,'#include <iostream>','#include <iostream>\n#include <fstream>')
+    s=replace(s,'}\nint main(int argc,char** argv) {',(HERE/"fixture.inc").read_text(encoding="utf-8")+'\n}\nint main(int argc,char** argv) {')
+    s=replace(s,'        std::string_view arg=argc==2?argv[1]:"--help";','        if(argc==5 && std::string_view(argv[1])=="--fixture") {\n            const auto cpu=cpu_features(); const auto a=registry(cpu); check_known_answers(a);\n            run_fixture(argv[2],std::stoull(argv[3]),std::stoull(argv[4]),a); return 0;\n        }\n        std::string_view arg=argc==2?argv[1]:"--help";')
     path.write_text(s,encoding="utf-8",newline="\n")
     generated={str(p.relative_to(out)).replace("\\","/"):hashlib.sha256(p.read_bytes()).hexdigest()
                for p in sorted(out.rglob("*")) if p.is_file()}

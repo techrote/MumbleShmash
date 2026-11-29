@@ -1,0 +1,155 @@
+name: Classic Lite candidate research
+on:
+  pull_request:
+    paths:
+      - 'experiments/classic-lite/**'
+      - '.github/workflows/msh-classic-lite-001.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and exercise independent oracle
+        run: |
+          set -euo pipefail
+          cmake -S experiments/classic-lite -B cl-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build cl-build --config Release --parallel 2
+          ctest --test-dir cl-build -C Release --output-on-failure
+          exe=cl-build/classic_lab
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=cl-build/Release/classic_lab.exe; fi
+          python experiments/classic-lite/quality.py --exe "$exe" --out cl-quality
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-quality-${{ matrix.os }}
+          path: |
+            cl-quality/
+            cl-build/CMakeCache.txt
+            cl-build/compile_commands.json
+            cl-build/classic_lab.vcxproj
+          retention-days: 30
+  parity:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: classic-quality-ubuntu-latest
+          path: linux-evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: classic-quality-windows-latest
+          path: windows-evidence
+      - run: python experiments/classic-lite/parity.py linux-evidence/cl-quality windows-evidence/cl-quality
+  sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: |
+          CXX=clang++ cmake -S experiments/classic-lite -B cl-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DMSH_CLASSIC_SANITIZE=ON
+          cmake --build cl-san --parallel 2
+          ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 python experiments/classic-lite/quality.py --exe cl-san/classic_lab --out cl-safety --safety-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-sanitized
+          path: |
+            cl-safety/
+            cl-san/CMakeCache.txt
+            cl-san/compile_commands.json
+          retention-days: 30
+  benchmarks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate frozen overlay and acquire pinned comparators
+        run: |
+          python experiments/classic-lite/overlay.py --out cl-overlay
+          python benchmarks/deps.py --dir cl-deps --only xxhash rapid
+          cmake -S cl-overlay/benchmarks -B cl-bench -DCMAKE_BUILD_TYPE=Release "-DMSH_DEPS_DIR=$(pwd)/cl-deps"
+          cmake --build cl-bench --config Release --parallel 2
+      - name: Quick benchmark and coverage check
+        run: |
+          exe=cl-bench/msh_bench
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=cl-bench/Release/msh_bench.exe; fi
+          python cl-overlay/benchmarks/run.py --exe "$exe" --build-dir cl-bench --output cl-timing --profile quick
+          python cl-overlay/benchmarks/report.py cl-timing | tee cl-timing/coverage.txt
+          if [[ "$RUNNER_OS" != Windows ]]; then objdump -d -C "$exe" > cl-timing/disassembly.txt; fi
+      - name: Verify bridge and run synthetic record benchmarks
+        run: |
+          mkdir fixture-evidence
+          python integrations/cybersand/generate_workloads.py --out fixture-evidence/generated --side 16 --seed 42 --kind coord --kind physical-cell --kind content-cell --kind inertial-cell --pattern blank --pattern dense
+          python integrations/cybersand/fixture_bridge.py build --contract integrations/cybersand/workloads-v1.json --index fixture-evidence/generated/index.json --root fixture-evidence/generated --out fixture-evidence/bridge.json
+          python integrations/cybersand/fixture_bridge.py verify --manifest fixture-evidence/bridge.json --root fixture-evidence/generated
+          exe=cl-bench/msh_bench
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=cl-bench/Release/msh_bench.exe; fi
+          python experiments/classic-lite/fixture.py --manifest fixture-evidence/bridge.json --root fixture-evidence/generated --exe "$exe" --overlay-manifest cl-overlay/overlay-manifest.json --out fixture-evidence/timing
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-bench-${{ matrix.os }}
+          path: |
+            cl-overlay/overlay-manifest.json
+            cl-timing/
+            fixture-evidence/
+          retention-days: 90
+  external-bounded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Independent pinned candidate suite (bounded)
+        run: python experiments/classic-lite/external.py --source external-src --build external-build --out external-evidence --timeout 120
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classic-smhasher3-logs-only
+          path: |
+            external-evidence/*.log
+            external-evidence/campaign.json
+            external-evidence/*.txt
+            external-evidence/*.diff
+          retention-days: 30
