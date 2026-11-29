@@ -1,0 +1,68 @@
+name: Benchmark smoke (no hosted performance thresholds)
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/**'
+      - 'upstream/murmur3/**'
+      - '.github/workflows/benchmark-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, deps: offline}
+          - {os: windows-latest, deps: offline}
+          - {os: macos-latest, deps: offline}
+          - {os: ubuntu-latest, deps: pinned}
+          - {os: windows-latest, deps: pinned}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm original blob identities
+        run: |
+          test "$(git rev-parse HEAD:upstream/murmur3/MurmurHash3.cpp)" = aa7982d3eef2d891098d46afb191be87f31a5a29
+          test "$(git rev-parse HEAD:upstream/murmur3/MurmurHash3.h)" = e1c6d34976c6a6bed2040fa10375d8603a916a12
+      - name: Explicit pinned source acquisition (optional profile)
+        if: matrix.deps == 'pinned'
+        run: python benchmarks/deps.py --dir "$RUNNER_TEMP/msh-deps"
+      - name: Configure and build
+        run: |
+          args=()
+          if [[ "${{ matrix.deps }}" == pinned ]]; then args+=("-DMSH_DEPS_DIR=$RUNNER_TEMP/msh-deps"); fi
+          cmake -S benchmarks -B bench-build -DCMAKE_BUILD_TYPE=Release "${args[@]}"
+          cmake --build bench-build --config Release --parallel
+      - name: Capture executable smoke evidence
+        run: |
+          exe=bench-build/msh_bench
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=bench-build/Release/msh_bench.exe; fi
+          python benchmarks/run.py --exe "$exe" --build-dir bench-build --output bench-evidence --profile smoke
+      - name: Check raw benchmark inventory and summarize smoke
+        run: python benchmarks/report.py bench-evidence
+      - name: Hosted quick sample (illustrative only)
+        if: matrix.os == 'ubuntu-latest' && matrix.deps == 'pinned'
+        run: |
+          python benchmarks/run.py --exe bench-build/msh_bench --build-dir bench-build --output bench-quick-evidence --profile quick
+          python benchmarks/report.py bench-quick-evidence
+      - name: CTest
+        run: ctest --test-dir bench-build -C Release --output-on-failure
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmark-${{ matrix.os }}-${{ matrix.deps }}
+          path: |
+            bench-evidence/
+            bench-quick-evidence/
+            bench-build/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
