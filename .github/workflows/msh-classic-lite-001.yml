@@ -35,12 +35,14 @@ jobs:
           exe=cl-build/classic_lab
           if [[ "$RUNNER_OS" == Windows ]]; then exe=cl-build/Release/classic_lab.exe; fi
           python experiments/classic-lite/quality.py --exe "$exe" --out cl-quality
+          python experiments/classic-lite/review.py --exe "$exe" --out cl-review
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: classic-quality-${{ matrix.os }}
           path: |
             cl-quality/
+            cl-review/
             cl-build/CMakeCache.txt
             cl-build/compile_commands.json
             cl-build/classic_lab.vcxproj
@@ -113,6 +115,13 @@ jobs:
           python cl-overlay/benchmarks/run.py --exe "$exe" --build-dir cl-bench --output cl-timing --profile quick
           python cl-overlay/benchmarks/report.py cl-timing | tee cl-timing/coverage.txt
           if [[ "$RUNNER_OS" != Windows ]]; then objdump -d -C "$exe" > cl-timing/disassembly.txt; fi
+          cmake -S experiments/classic-lite -B cl-filter-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build cl-filter-build --config Release --target classic_filter_bench --parallel 2
+          filter=cl-filter-build/classic_filter_bench
+          if [[ "$RUNNER_OS" == Windows ]]; then filter=cl-filter-build/Release/classic_filter_bench.exe; fi
+          "$filter" > cl-timing/filter.raw.csv
+          python experiments/classic-lite/filter_summary.py cl-timing
+          cp cl-filter-build/CMakeCache.txt cl-timing/filter-CMakeCache.txt
       - name: Verify bridge and run synthetic record benchmarks
         run: |
           mkdir fixture-evidence

@@ -21,3 +21,5 @@ if(MSH_CLASSIC_SANITIZE)
 endif()
 enable_testing()
 add_test(NAME verified_filter COMMAND classic_lab --filter-test)
+
+add_executable(classic_filter_bench filter_bench.cpp filter_ops.cpp)
