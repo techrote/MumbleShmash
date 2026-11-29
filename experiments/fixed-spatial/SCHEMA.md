@@ -1,0 +1,32 @@
+# Wire contract and source evidence
+
+Research IDs msh-fixed64-v1 (domain-specific IDs in candidates.json), msh-spatial-murmur128-v1, msh-spatial-xxh128-v1. New IDs, no equivalence to legacy identities.
+
+## Fixed shape
+
+Domain IDs: state-cell=1, coord=2, content-cell=3, physical-cell=4, inertial-cell=5, proposal40=6. Exact-length API rejects other lengths or unknown IDs. Fields per frozen MSH-CS-WORKLOAD-V1:
+- 8: u16 material,a; u8 b,epoch; i16 temp. State fragment.
+- 16: i64 x,y. Coordinate key; lookup equality remains exact.
+- 23: i64 x,y; u16 material,a; u8 b; i16 temp. Content fragment.
+- 32: i64 x,y; u16 material,a; u8 b,epoch; i16 temp; u16 overfill; i16 flow; u32 gas. Physical fragment.
+- 38: physical + i16 vx,vy; i8 ax,ay. Inertial fragment; bridge has zero sidecars.
+- 40: five u64 bit-pattern words, revision, recipe fingerprint, signed x,y in two's-complement, material widened to u64. Separate synthetic proposal, not bridge shape.
+All widths are serialized, not sizeof. Negative coordinates and signed fields use two's-complement little-endian bit patterns. There is no general nullable-field API; absence is outside fixed domain. Physical engine normalizes epoch for Empty and omits ambient/default cells; these record bytes are not full stream or actual valid engine states. No implicit normalization. No persisted replacement. Domain and exact length bound in initial state; seed zero only.
+
+Algorithm: tag=0x4d53484649580100 xor (domain<<16) xor byte_length; a=tag,b=~tag. For each little-endian word (final short tail zero-extended only within input): even words: a=rotl(a xor (rotl(k*c1,31)*c2),27)*5+0x52dce729; odd words: b=rotl(b xor (rotl(k*c2,33)*c1),31)*5+0x38495ab5. c1=0x87c37b91114253d5, c2=0x4cf5ad432745937f. Result fmix64(a+rotl(b,23)), mod 2^64. Wire digest little-endian u64; hex output is numerical word, not byte-string hex. Deliberate departures from Murmur block coupling, original seed and final 128-bit state; no compatibility or proof of differential strength. Constant-size template vs runtime checked callable same exact identity; portable loop reference. KAT input bytes 00,01,...,width-1: 8 f3b5b79f8e2cf3b9; 16 28f61062dcc99299; 23 6e05d033f9e6899e; 32 31606a060019103b; 38 27bc2f1360278ba0; 40 521b857e953e4e3a. These are integer hex words.
+
+## Spatial synthetic model
+
+Square, aligned signed origin multiple 128, origin range [-2^40,2^40), side multiple 128 within [128,8192]; max 4096 allocated chunks. Chunk side 128, leaf side 16/32/64, number of leaves per allocated chunk respectively 64/16/4. Row-major leaf and cell order (local y then x), chunk order signed (x,y). Stored cell payload exactly 16-byte physical suffix, arbitrary bytes in synthetic domain. Presence defined by record membership, not material semantics; explicit present all-zero differs from absent. Allocated empty chunk differs from absent chunk, including all its empty leaves. Engine physical omission rule differs. Global synthetic epoch/policy/event u64 and settled flag; chunk awake flag. Not full engine quantity/activity/policy representation. No actual simulation, cell pressures, gas compartment relationships, events lists, external actors, body contacts, clocks beyond modeled fields, or complete physical identity. Model local fields are opaque 16 bytes; no semantic validation.
+
+Each node starts 32-byte prefix: ASCII MSHSP (5), schema byte 1, mixer byte (1=Murmur128, 2=XXH3-128), role byte (1 leaf,2 chunk,3 root), i64 origin x,y, u32 side, u16 chunk side, u16 leaf side. All LE. Then:
+- Leaf: i64 chunk x,y; u16 leaf ID; u8 present=1; u32 present-record count; u64 record byte length; ordered 32-byte records (i64 absolute x,y and 16 payload bytes). Zero count represents allocated empty leaf, missing leaf outside allocated chunk absent.
+- Chunk: i64 x,y; u8 present=1; u8 awake; u32 child count; u64 child byte length; ordered children: u16 leaf ID, u8 presence=1, two u64 digest words. Fixed complete set of children, including empty leaves.
+- Root: u64 epoch,policy,event; u8 settled; u32 allocated chunk count; u64 child byte length; ordered children: i64 x,y, u8 presence=1, two u64 digest words. Absent chunks omitted and distinguishable by ordered set/count.
+Every digest binds the full prefix, domain, signed coordinates or dimensions, count and lengths. Different leaf sizes or mixer IDs are different contracts. Tree is three-level, not binary balanced. No XOR-only commutative accumulation.
+
+Generation is operational fencing, not content identity: monotonic per owner across restore/deletion, leaf generation compared with cached generation; parent invalidated when leaf digest changed or awake changed, root metadata encoded every time. Parent cache validity is distinct from leaf change detection. Ticket carries lifetime-safe owner token, coordinate, leaf ID, generation and computed immutable snapshot digest; stale completion discarded. No public arbitrary digest injection, no actual thread synchronization. Mutation goes through private state APIs only. Unknown journal -> invalidate all and full verified rebuild; absent actual mutation log cannot be detected merely by digest parity with shared missing data. Restore clones logical contents, assigns fresh generations, never resurrects old tickets. No exact identity from two weak digests. Forced collision tests call independent byte equality (including lengths), not production reuse.
+
+## Pinned source confirmation
+
+Main 2e8d81dd9510657e537e52a6e9e493e9576bf89c; live #800 e12ccefb5e19b93a33bafbcccf3fabbba18cf719 (source read, not engine mutation). At #800 world.cpp blob a83980ca4f2fb5fe1ea20880f9c17ab7fd9e561d: byte writer lines 92–105, ChunkCoordHash 1569–1573 uses splitmix-style independent values xor rotl29, legacy state/content 5260–5400. world_pressure.inc lines ~2180–2360 physical domain, header, sorted coord, conditional activity and state fields, pressure and IN. world_generation.cpp 1666–1675 proposal revision/fingerprint/x/y/material. Full physical state additionally includes global quantity and event ledger, policy and material audition, region, clock, epoch, masks, pressure compartments, Wave continuation, IN and ballistic dependencies. Source reference only; no engine code copied wholesale. Historic source-shaped corpus pinned to main not updated to #800 and not real capture. Legacy FNV offset 1469598103934665603, standard FNV 14695981039346656037.
