@@ -41,6 +41,14 @@ def kat_and_fuzz(exe,original,alg):
     for k,expected in known:
         actual=query(exe,alg,[(0,0,k)])[0].hex()
         if actual!=expected:raise AssertionError((alg,k,expected,actual))
+    verification=None
+    if not alg.startswith("fnv"):
+        # Independent SMHasher3 registration verification constants (little endian).
+        expected_v={"murmur3-x86-32":0xB0F57EE3,"murmur3-x86-128":0xB3ECE62A,
+                    "murmur3-x64-128":0x6384BA69}[alg]
+        hashes=query(exe,alg,[(256-i,0,bytes(range(i))) for i in range(256)])
+        verification=int.from_bytes(query(exe,alg,[(0,0,b"".join(hashes))])[0][:4],"little")
+        if verification!=expected_v:raise AssertionError((alg,verification,expected_v))
     seeds=[0] if alg.startswith("fnv") else corpus.SEEDS
     lengths=list(range(257))+[511,512,513,1023,1024,1025,4096]
     requests=[(s,0,corpus.random_bytes("fuzz",n,n)) for s in seeds for n in lengths]
@@ -51,7 +59,7 @@ def kat_and_fuzz(exe,original,alg):
     offsets=[(s,o,k) for s,_,k in requests for o in range(16)]
     if query(exe,alg,offsets)!=[d for d in expected for _ in range(16)]:
         raise AssertionError("alignment/determinism mismatch")
-    return dict(kat=len(known),fuzz_inputs=len(requests),offset_checks=len(offsets),
+    return dict(kat=len(known),smhasher3_verification_le=verification,fuzz_inputs=len(requests),offset_checks=len(offsets),
                 native_parity_inputs=len(requests) if original and not alg.startswith("fnv") else 0,
                 streaming="UNSUPPORTED",accelerated="UNAVAILABLE")
 
@@ -116,9 +124,16 @@ def main():
     with (out/"digests.jsonl").open("w",encoding="utf-8",newline="\n") as raw:
         for alg,width in IDS.items():
             correctness=kat_and_fuzz(a.portable,a.original,alg)
-            per_seed={}
+            per_seed={}; seed_zero=None; seed_differentials={}
             for s in ([0] if alg.startswith("fnv") else corpus.SEEDS):
                 requests=[(s,0,k) for k in keys]; hashes=query(a.portable,alg,requests)
+                if s==0:seed_zero=hashes
+                elif seed_zero is not None:
+                    distances=[(int.from_bytes(x,"little")^int.from_bytes(y,"little")).bit_count()
+                               for x,y in zip(seed_zero,hashes)]
+                    seed_differentials[f"0/{s}"]=dict(n=len(distances),zero=distances.count(0),
+                        hamming_histogram=dict(Counter(distances)),mean=sum(distances)/len(distances),
+                        interpretation="descriptive; duplicate keys retained")
                 native_count=0
                 if a.original and not alg.startswith("fnv"):
                     native=query(a.original,alg,requests)
@@ -142,7 +157,7 @@ def main():
                     families={f:collision_stats(items,width) for f,items in sorted(families.items())},
                     avalanche=avalanche([(v["base"],v["one-bit"]) for v in av.values()],width),
                     structured_differentials={f:dict(n=len(d),hamming_histogram=dict(Counter(d)),mean=sum(d)/len(d),zero=sum(x==0 for x in d)) for f,d in sorted(diffs.items())})
-            report["algorithms"][alg]=dict(width=width,correctness=correctness,seeds=per_seed)
+            report["algorithms"][alg]=dict(width=width,correctness=correctness,seeds=per_seed,seed_differentials=seed_differentials)
     report["digests_sha256"]=digest(out/"digests.jsonl")
     dump(out/"report.json",report)
     print("Structured baseline correctness checks completed; statistical disposition remains HOLD.")

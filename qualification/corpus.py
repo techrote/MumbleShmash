@@ -22,6 +22,14 @@ def generate():
     for x in range(-32,32):
         for y in range(-32,32):
             add("coordinate-grid", b"C"+struct.pack("<ii",x,y))
+    for i in range(256):
+        x=i-128;y=127-i
+        add("coordinate-adjacent",b"C"+struct.pack("<ii",x,y),f"adj/{i}","base")
+        add("coordinate-adjacent",b"C"+struct.pack("<ii",x+1,y),f"adj/{i}","adjacent-x")
+    for width in [8,16,32]:
+        for bit in range(width*8):
+            key=bytearray(width);key[bit//8]=1<<(bit%8)
+            add("sparse-bits",key)
     for x in [-2**31,-2**31+1,-1,0,1,2**31-2,2**31-1]:
         for y in [-2**31,-1,0,1,2**31-1]:
             pair=f"coord/{x}/{y}"
@@ -73,7 +81,7 @@ def write(out):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     rows,data=generate()
     (out/"keys.bin").write_bytes(data)
-    manifest=dict(schema=VERSION,synthetic=True,recipe_seed=RECIPE_SEED,
+    manifest=dict(format="msh-keyset-bin-json-v1",schema=VERSION,synthetic=True,recipe_seed=RECIPE_SEED,
                   hash_seeds=SEEDS,encoding="raw bytes, explicit little-endian fields",
                   bytes=len(data),key_count=len(rows),keys_sha256=hashlib.sha256(data).hexdigest(),
                   records=rows)
@@ -82,7 +90,7 @@ def write(out):
 
 def read(out):
     out=Path(out);m=json.loads((out/"manifest.json").read_bytes());data=(out/"keys.bin").read_bytes()
-    if m["schema"]!=VERSION or m["synthetic"] is not True or m["hash_seeds"]!=SEEDS:
+    if m["format"]!="msh-keyset-bin-json-v1" or m["schema"]!=VERSION or m["synthetic"] is not True or m["hash_seeds"]!=SEEDS:
         raise ValueError("unsupported corpus version/seed contract")
     if m["bytes"]!=len(data) or m["keys_sha256"]!=hashlib.sha256(data).hexdigest():
         raise ValueError("corpus digest/size mismatch")

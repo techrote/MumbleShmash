@@ -39,13 +39,14 @@ def main():
     p.add_argument("--source",required=True,help="external checkout")
     p.add_argument("--build",required=True);p.add_argument("--out",required=True)
     p.add_argument("--acquire",action="store_true");p.add_argument("--build-suite",action="store_true")
+    p.add_argument("--copy-archive",action="store_true",help="optional local copy of archived upstream raw reports")
     p.add_argument("--mode",choices=["smoke","full","extended"],default="smoke")
     p.add_argument("--seed",type=int,default=0);p.add_argument("--randseed",type=int,default=20261129)
     p.add_argument("--ncpu",type=int,default=2);p.add_argument("--timeout",type=int,default=21600)
     p.add_argument("--hash",action="append",choices=sorted(BASELINES))
     a=p.parse_args()
-    if not 0<=a.seed<=2**32-1 or not 0<=a.randseed<=2**32-1 or a.ncpu<1 or a.timeout<1:
-        p.error("unsupported seed/worker/timeout")
+    if not 0<=a.seed<=2**31-1 or not 0<=a.randseed<=2**31-1 or a.ncpu<1 or a.timeout<1:
+        p.error("UNSUPPORTED_PARAMETER: cross-platform strtol seed range is 0..2147483647; worker/timeout positive")
     src,build,out=[Path(x).resolve() for x in (a.source,a.build,a.out)]
     if src==build or src in build.parents or src==out or src in out.parents:
         p.error("build and evidence must be outside external checkout")
@@ -72,12 +73,17 @@ def main():
             step("checkout",["git","-C",str(src),"-c","core.autocrlf=false","checkout","--detach",REV])
         check(src)
         # Use Git objects, not checkout newline conversions, for archived evidence.
-        archive=out/"upstream-archived";archive.mkdir()
+        archive=out/"upstream-archived"
+        if a.copy_archive:archive.mkdir()
+        evidence["archived_reports"]={}
         for name,expected in BASELINES.items():
             rel="results/raw/"+name+".txt"
             actual=git(src,"rev-parse",REV+":"+rel)
             if actual!=expected:raise RuntimeError(f"archive blob mismatch: {name}")
-            (archive/(name+".txt")).write_bytes(subprocess.check_output(["git","-C",str(src),"cat-file","blob",expected]))
+            evidence["archived_reports"][name]=dict(path=rel,blob=actual,url=f"https://github.com/fwojcik/smhasher3/blob/{REV}/{rel}")
+            if a.copy_archive:
+                (archive/(name+".txt")).write_bytes(subprocess.check_output(["git","-C",str(src),"cat-file","blob",expected]))
+        save()
         if a.build_suite:
             step("configure",["cmake","-S",str(src),"-B",str(build),"-DCMAKE_BUILD_TYPE=Release","-DCMAKE_POLICY_VERSION_MINIMUM=3.5"])
             step("build",["cmake","--build",str(build),"--config","Release","--parallel",str(a.ncpu)],3600)
@@ -94,14 +100,14 @@ def main():
             if name.casefold() not in available:
                 evidence["results"][name]={"status":"UNAVAILABLE","reason":"not present in --listnames"}
                 save();continue
-            args=[str(exe),name,"--exit-code-on-failure",f"--ncpu={a.ncpu}",f"--seed={a.seed}",f"--randseed={a.randseed}"]
+            args=[str(exe),name,"--exit-code-on-failure","--force-summary",f"--ncpu={a.ncpu}",f"--seed={a.seed}",f"--randseed={a.randseed}"]
             args+=["--test=Sanity"] if a.mode=="smoke" else ["--notest=Speed,Hashmap"]
             if a.mode=="extended":args+=["--extra"]
             log=out/(name+".log")
             evidence["results"][name]=dict(status="NOT_RUN",command=args,log=log.name);save()
             rc=logged(args,log,a.timeout)
             data=log.read_bytes()
-            complete=b"Verification value is " in data
+            complete=b"Verification value is " in data and b"Overall result:" in data
             status=("PASS" if rc==0 and complete else "FAIL" if rc==99 and complete
                     else "TIMEOUT" if rc is None else "ERROR")
             evidence["results"][name].update(status=status,returncode=rc,log_sha256=hashlib.sha256(data).hexdigest(),

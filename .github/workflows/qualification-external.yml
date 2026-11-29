@@ -20,7 +20,7 @@ jobs:
           python-version: '3.12'
       - name: Acquire, verify, build and smoke six independent baselines
         run: python qualification/smhasher3.py --source external-smhasher3 --build external-build --out external-evidence --acquire --build-suite --mode smoke --ncpu 2 --timeout 300
-      - name: Retain raw and archived upstream evidence
+      - name: Retain freshly generated raw evidence and upstream archive references
         if: always()
         uses: actions/upload-artifact@v4
         with:
