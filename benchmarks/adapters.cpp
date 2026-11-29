@@ -66,11 +66,13 @@ Digest m64(const Byte* p,std::size_t n) {
     alignas(16) std::uint64_t h[2]{}; MurmurHash3_x64_128(p,static_cast<int>(n),0,h);
     Digest d{}; put(d,0,h[0]); put(d,8,h[1]); return d;
 }
-Digest fnv(const Byte* p,std::size_t n) {
-    std::uint64_t h=14695981039346656037ull;
+template<std::uint64_t Basis> Digest fnv_bytes(const Byte* p,std::size_t n) {
+    std::uint64_t h=Basis;
     for(std::size_t i=0;i<n;++i) {h^=p[i]; h*=1099511628211ull;}
     Digest d{}; put(d,0,h); return d;
 }
+Digest fnv(const Byte* p,std::size_t n) {return fnv_bytes<14695981039346656037ull>(p,n);}
+Digest cybersand_fnv(const Byte* p,std::size_t n) {return fnv_bytes<1469598103934665603ull>(p,n);}
 constexpr auto crc_table() {
     std::array<std::uint32_t,256> t{};
     for(unsigned i=0;i<256;++i) {
@@ -216,7 +218,7 @@ std::vector<Algorithm> registry(const Cpu& cpu) {
         {"murmur3-x86-128",128,murmur_rev,"u32=0","legacy scalar",little?"":"non-little-endian",16,little?m86:nullptr},
         {"murmur3-x64-128",128,murmur_rev,"u32=0","legacy scalar",little?"":"non-little-endian",16,little?m64:nullptr},
         {"fnv1a-64",64,"standard-14695981039346656037","fixed offset basis","scalar bytewise","",1,fnv},
-        {"cybersand-fnv-style",0,"pending-issue-6","unconfirmed","none","await verified source and encoding from #6",1,nullptr},
+        {"cybersand-fnv-style",64,"2e8d81dd9510657e537e52a6e9e493e9576bf89c","fixed engine basis 1469598103934665603","scalar bytewise; equivalent byte stream only","",1,cybersand_fnv},
         {"crc32c-table",32,"castagnoli-reflected-82f63b78","init/final xor ffffffff","scalar 256-entry table; checksum","",1,crc_sw},
 #if MSH_X86
         {"crc32c-sse42",32,"castagnoli-reflected-82f63b78","init/final xor ffffffff","CPUID-gated SSE4.2 CRC instruction; checksum",cpu.sse42?"":"CPUID SSE4.2 absent",1,cpu.sse42?crc_hw:nullptr},
@@ -272,6 +274,7 @@ void check_known_answers(const std::vector<Algorithm>& a) {
         {"murmur3-x64-128","","00000000000000000000000000000000"},
         {"murmur3-x64-128","hello","029bbd41b3a7d8cb191dae486a901e5b"},
         {"fnv1a-64","","25232284e49cf2cb"},{"fnv1a-64","hello","0bbdaa8046d830a4"},
+        {"cybersand-fnv-style","","83039d73b00f6514"},{"cybersand-fnv-style","hello","a1c71e13150d5a00"},
         {"crc32c-table","","00000000"},{"crc32c-table","123456789","839206e3"},
         {"crc32c-sse42","","00000000"},{"crc32c-sse42","123456789","839206e3"},
         {"xxh3-64","","c294d3380580062d"},{"xxh3-64","hello","fddc625c55e85595"},
@@ -305,6 +308,10 @@ void check_known_answers(const std::vector<Algorithm>& a) {
         }
         if(count<2) throw std::runtime_error(std::string(alg.id)+" missing KATs");
     }
+    // Engine hash_integer emits least-significant bytes first at the declared integer width.
+    constexpr Byte encoded[]={0x78,0x56,0x34,0x12,0xff,0x00,0x00};
+    if(hex(cybersand_fnv(encoded,sizeof(encoded)),64)!="04d34ab9431b75ef")
+        throw std::runtime_error("CyberSand byte-stream encoding KAT mismatch");
     // Check SHA multi-block and two-block-padding vectors against independent SHA-256 known answers.
     alignas(64) Byte repeated[1024]; std::memset(repeated,'a',sizeof(repeated));
     for(const auto& alg:a) if(alg.hash && std::string_view(alg.id).starts_with("sha256-")) {

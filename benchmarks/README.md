@@ -38,7 +38,7 @@ On Windows use py -3, an absolute Windows path, -A x64 and the Release executabl
 
 ## Handover
 
-#2 may consume registry IDs, digest width/order, seed-zero adapters, KATs and availability semantics; statistical quality results stay in its own lane. #6 may provide pinned binary fixtures with manifest: case ID, exact source revision and path, record width/encoding, length/count, SHA-256 integrity, data classification, and observed engine frequency/bytes. New corpus ingestion is not implemented; add a separate fixture adapter after contract review. No engine FNV guess. Candidate experiments must add new explicit IDs and matched-width evidence, never replace existing digest contracts.
+#2 ([Draft PR #9](https://github.com/techrote/MumbleShmash/pull/9)) may consume registry IDs, digest width/order, seed-zero adapters, KATs and availability semantics; statistical quality results stay in its own lane. #6 ([Draft PR #10](https://github.com/techrote/MumbleShmash/pull/10)) may provide pinned binary fixtures with manifest: case ID, exact source revision and path, record width/encoding, length/count, SHA-256 integrity, data classification, and observed engine frequency/bytes. New corpus ingestion is not implemented; add a separate fixture adapter after contract review. The independently verified engine FNV byte-stream baseline uses the actual non-standard offset basis and multiplier; it does not reproduce full state/content serialization, sorting, traversal or application semantics. The #6 workload contract and actual fixtures remain separate. Candidate experiments must add new explicit IDs and matched-width evidence, never replace existing digest contracts.
 
 ## Second-pass audit and open gates
 

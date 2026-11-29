@@ -43,3 +43,7 @@ if __name__=="__main__":
     # Independent xxHash 0.8.3 library reported these integer words; encode mechanically.
     print("xxh3-128 hello",struct.pack("<QQ",0xc779cfaa5e523818,0xb5e9c1ad071b3e7f).hex())
     for b in (b"",b"hello"): print("rapidhash",repr(b),rapid_short(b))
+    for b in (b"",b"hello",bytes.fromhex("78563412ff0000")):
+        h=1469598103934665603
+        for x in b: h=((h^x)*1099511628211)&((1<<64)-1)
+        print("cybersand-fnv-style",repr(b),struct.pack("<Q",h).hex())
