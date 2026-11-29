@@ -9,6 +9,7 @@ PINS = {
     "rapid": ("https://github.com/Nicoshev/rapidhash.git", "1ae7842f59f25929a338e5a76e3fa350673e48e1"),
     "blake3": ("https://github.com/BLAKE3-team/BLAKE3.git", "df610ddc3b93841ffc59a87e3da659a15910eb46"),
     "picosha2": ("https://github.com/okdshin/PicoSHA2.git", "161cb3fc4170fa7a3eca9e582cebd27cc4d1fe29"),
+    "sha-intrinsics": ("https://github.com/noloader/SHA-Intrinsics.git", "d03795497f3e4576083fc2cd8fe0b924f24d0bb2"),
 }
 
 def git(path, *args):

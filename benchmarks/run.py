@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Capture one immutable evidence directory, including failures and raw records."""
 import argparse
+import csv
 import datetime
 import hashlib
 import json
@@ -19,6 +20,35 @@ def capture_command(cmd):
         return {"argv": list(map(str,cmd)), "returncode": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
     except OSError as e:
         return {"argv": list(map(str,cmd)), "error": str(e)}
+
+def sha_witness(exe, build, output):
+    # The pinned block routine has no software branch and is always reached
+    # for the padded final block; a passing KAT plus its actual disassembly
+    # witnesses the direct instruction path (not a sampled library dispatch).
+    with open(output/"inventory.csv",newline="",encoding="utf-8") as f:
+        entry=next((r for r in csv.DictReader(f) if r["algorithm"]=="sha256-sha-ni-direct"),None)
+    if not entry or entry["status"]!="available":
+        return {"status":"unavailable","reason":entry["reason"] if entry else "not registered"}
+    candidates=[]
+    if sys.platform.startswith("linux"):
+        if shutil.which("objdump"):
+            candidates.append(["objdump","-d","--disassemble=sha256_process_x86",str(exe)])
+        if shutil.which("llvm-objdump"):
+            candidates.append(["llvm-objdump","-d","--disassemble-symbols=sha256_process_x86",str(exe)])
+    for obj in build.rglob("*"):
+        if obj.is_file() and obj.name.lower() in ("sha256-x86.c.o","sha256-x86.obj","sha256-x86.c.obj"):
+            for tool in ("llvm-objdump","objdump"):
+                if shutil.which(tool): candidates.append([tool,"-d",str(obj)])
+    attempts=[]
+    for cmd in candidates:
+        result=capture_command(cmd)
+        dis=result.get("stdout","")
+        ok=result.get("returncode")==0 and all(s in dis.lower() for s in ("sha256rnds2","sha256msg1","sha256msg2"))
+        attempts.append({"argv":cmd,"returncode":result.get("returncode"),"found":ok,"stderr":result.get("stderr","")})
+        if ok:
+            (output/"sha-ni-disassembly.txt").write_text(dis,encoding="utf-8")
+            return {"status":"verified-direct-path","witness":"KAT plus pinned direct compression routine and disassembly","attempts":attempts}
+    return {"status":"not-disassembled","reason":"no suitable disassembler or instruction witness","attempts":attempts}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -79,6 +109,9 @@ def main():
         if info.get("returncode")!=0:
             print(info.get("stderr",info.get("error","")),file=sys.stderr)
             raise SystemExit(f"{name} failed; evidence retained in {a.output}")
+        if name=="known_answers":
+            meta["sha_ni_instruction_witness"]=sha_witness(exe,a.build_dir,a.output)
+            save()
     summarize(a.output/"raw.csv",a.output/"summary.csv")
     meta["utc_finish"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
     save()

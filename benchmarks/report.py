@@ -2,6 +2,7 @@
 """Check complete raw coverage and print a compact, explicitly non-physical report."""
 import argparse
 import csv
+import json
 import pathlib
 from collections import defaultdict
 
@@ -51,6 +52,11 @@ def main():
                 raise ValueError("missing lengths")
         if not {"bulk-small","bulk-large"}.issubset({m for m,n,o,w in cs}):
             raise ValueError("missing bulk case")
+    meta=json.loads((a.evidence/"metadata.json").read_text(encoding="utf-8"))
+    witness=meta.get("sha_ni_instruction_witness",{})
+    print("SHA-NI instruction witness:",witness.get("status","missing"))
+    if by_id.get("sha256-sha-ni-direct",{}).get("status")=="available" and meta["platform"].startswith("Linux") and witness.get("status")!="verified-direct-path":
+        raise ValueError("Linux SHA-NI direct instruction witness missing")
     print(f"Coverage PASS: {len(raw)} raw rows; {len(first)} cases/ID; {trials} trials; {profile}")
     print("Inventory (unavailable is not failure):")
     for r in inv: print(f"  {r['algorithm']} {r['bits']} bits: {r['status']} | {r['dispatch']} | {r['reason']}")

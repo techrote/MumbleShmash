@@ -64,11 +64,11 @@ Result measure(const Algorithm& a,const Case& c,const Byte* data,std::size_t cal
             lane[0]+3*lane[1]+5*lane[2]+7*lane[3]+static_cast<std::uint64_t>(slot)};
 }
 void inventory(const Cpu& c,const std::vector<Algorithm>& a) {
-    std::cout<<"algorithm,bits,revision,seed,dispatch,status,reason,alignment,cpu,x86,cpuid_sse42,cpuid_aes,cpuid_pclmul,cpuid_sha,cpuid_avx,cpuid_avx2,cpuid_avx512f,cpuid_osxsave\n";
+    std::cout<<"algorithm,bits,revision,seed,dispatch,status,reason,alignment,cpu,x86,cpuid_sse42,cpuid_aes,cpuid_pclmul,cpuid_sha,cpuid_avx,cpuid_avx2,cpuid_avx512f,cpuid_osxsave,cpuid_ssse3,cpuid_sse41\n";
     for(const auto& x:a)
         std::cout<<csv(x.id)<<','<<x.bits<<','<<csv(x.revision)<<','<<csv(x.seed)<<','<<csv(x.dispatch)<<','
                  <<(x.hash?"available":"unavailable")<<','<<csv(x.missing)<<','<<x.alignment<<','<<csv(c.brand)<<','
-                 <<c.x86<<','<<c.sse42<<','<<c.aes<<','<<c.pclmul<<','<<c.sha<<','<<c.avx<<','<<c.avx2<<','<<c.avx512f<<','<<c.osxsave<<'\n';
+                 <<c.x86<<','<<c.sse42<<','<<c.aes<<','<<c.pclmul<<','<<c.sha<<','<<c.avx<<','<<c.avx2<<','<<c.avx512f<<','<<c.osxsave<<','<<c.ssse3<<','<<c.sse41<<'\n';
 }
 void run(std::string_view profile,const std::vector<Algorithm>& a) {
     const bool smoke=profile=="--smoke", full=profile=="--full";

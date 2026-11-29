@@ -23,6 +23,7 @@ struct Cpu {
     std::string brand;
     bool x86=false, sse42=false, aes=false, pclmul=false, sha=false;
     bool avx=false, avx2=false, avx512f=false, osxsave=false;
+    bool ssse3=false, sse41=false;
 };
 Cpu cpu_features();
 std::vector<Algorithm> registry(const Cpu&);
