@@ -1,0 +1,109 @@
+name: Wide Silicon 001
+on:
+  pull_request:
+    paths:
+      - 'experiments/wide-silicon/**'
+      - '.github/workflows/msh-wide-silicon-001.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  laboratory:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, mode: pinned, flags: ''}
+          - {os: windows-latest, mode: pinned, flags: '-A x64'}
+          - {os: ubuntu-latest, mode: sanitizer, flags: '-DWIDE_SANITIZE=ON'}
+          - {os: ubuntu-latest, mode: no-isa, flags: '-DWIDE_DISABLE_X86=ON'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire exact optional baselines
+        if: matrix.mode == 'pinned'
+        shell: bash
+        run: python benchmarks/deps.py --dir wide-deps --only xxhash rapid sha-intrinsics
+      - name: Configure and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ '${{ matrix.mode }}' == sanitizer ]]; then export CC=clang CXX=clang++; fi
+          cmake -S experiments/wide-silicon -B wide-build -DCMAKE_BUILD_TYPE=Release -DMSH_DEPS_DIR="$PWD/wide-deps" ${{ matrix.flags }}
+          cmake --build wide-build --config Release --parallel
+      - name: Run exact-head parity and research
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ASAN_OPTIONS=halt_on_error=1:detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1
+          if [[ '${{ matrix.mode }}' == pinned ]]; then
+            python experiments/wide-silicon/run.py --build wide-build --out wide-evidence --profile quick
+          else
+            python experiments/wide-silicon/run.py --build wide-build --out wide-evidence --tests-only
+          fi
+          cat wide-evidence/equivalence.txt
+      - name: Disassemble Linux ISA objects and baseline
+        if: always() && runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p wide-evidence
+          find wide-build -name '*.o' -path '*/wide.dir/*' -print -exec objdump -d -C {} \; > wide-evidence/disassembly.txt
+          if [[ '${{ matrix.mode }}' == pinned ]]; then
+            grep -qi vpmulld wide-evidence/disassembly.txt
+            grep -qi vpmuludq wide-evidence/disassembly.txt
+            grep -qi aesenc wide-evidence/disassembly.txt
+            grep -qi pclmul wide-evidence/disassembly.txt
+          fi
+      - name: Windows machine-code witness
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force wide-evidence | Out-Null
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dump = Get-ChildItem (Join-Path $vs 'VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe') -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+          $lib = Get-ChildItem wide-build -Recurse -Filter wide.lib | Select-Object -First 1
+          if (!$dump -or !$lib) { 'NOT_RUN: dumpbin or wide.lib unavailable' | Set-Content wide-evidence/windows-disassembly.txt; exit 0 }
+          & $dump.FullName /DISASM $lib.FullName 2>&1 | Set-Content wide-evidence/windows-disassembly.txt
+          if ($LASTEXITCODE -ne 0) { throw 'dumpbin failed' }
+          foreach ($op in 'vpmulld','vpmuludq','aesenc','pclmul') {
+            if (!(Select-String -Path wide-evidence/windows-disassembly.txt -Pattern $op -Quiet)) { throw "missing ISA witness $op" }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wide-${{ matrix.os }}-${{ matrix.mode }}
+          path: |
+            wide-evidence/
+            wide-build/CMakeCache.txt
+          if-no-files-found: warn
+          retention-days: 90
+  canonical-parity:
+    if: always()
+    needs: laboratory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wide-*
+          path: parity
+      - name: Require four successful evidence witnesses and exact equality
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,re
+          p=pathlib.Path("parity")
+          files=list(p.rglob("equivalence.txt"))
+          assert len(files)==4,files
+          matches=[re.search(r"canonical (\d+);",f.read_text()) for f in files]
+          assert all(matches)
+          values={m.group(1) for m in matches}
+          assert len(values)==1,values
+          print("Canonical parity:", values.pop())
+          PY
