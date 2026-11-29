@@ -91,7 +91,7 @@ External owner-downloadable archive: MumbleShmash-CANDIDATE-SELECTION-001-predec
 gh api repos/techrote/MumbleShmash/actions/artifacts/15332215950/zip > github-actions-artifact-15332215950.zip
 sha256sum github-actions-artifact-15332215950.zip
 ```
-Use IDs in JSON; expected SHA-256 is original ZIP bytes, not extracted/re-zipped. PowerShell Get-FileHash -Algorithm SHA256. Verify raw file hashes against internal metadata. Binary hashes producer records only if executable absent. [Integrated artifact index](CANDIDATE-SELECTION-001-INTEGRATED-ARTIFACTS.json) lists 22 exact-application ZIPs from live GitHub metadata; metadata-only custody, not independently downloaded/rehash-verified in this session. No large Git archives or release assets.
+Use IDs in JSON; expected SHA-256 is original ZIP bytes, not extracted/re-zipped. PowerShell Get-FileHash -Algorithm SHA256. Verify raw file hashes against internal metadata. Binary hashes producer records only if executable absent. [Integrated artifact index](CANDIDATE-SELECTION-001-INTEGRATED-ARTIFACTS.json) lists 22 exact-application ZIPs from live GitHub metadata; all 22 original ZIPs downloaded and independently SHA-256 matched. Exact application external Classic artifact 15334353062 confirms the same 12 PASS/FAIL results as predecessor (all 12 raw log hashes independently matched; campaign source/tree match application). The integrated owner-downloadable archive is MumbleShmash-CANDIDATE-SELECTION-001-integrated-evidence.zip, 38,621,716 bytes, SHA256 510df9b54c60e06d165661593ada71813ee98b7bebd5b666ddf6764eba35acda. Save a durable owner copy. Together both bundles preserve 69 original ZIPs. No large Git archives or release assets.
 
 ## 5. Next wave and reproduction
 
