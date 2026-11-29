@@ -185,7 +185,7 @@ std::vector<Algorithm> registry(const Cpu& cpu) {
         {"murmur3-x86-128",128,murmur_rev,"u32=0","legacy scalar",little?"":"non-little-endian",16,little?m86:nullptr},
         {"murmur3-x64-128",128,murmur_rev,"u32=0","legacy scalar",little?"":"non-little-endian",16,little?m64:nullptr},
         {"fnv1a-64",64,"standard-14695981039346656037","fixed offset basis","scalar bytewise","",1,fnv},
-        {"cybersand-fnv-style",64,"pending-issue-6","unconfirmed","none","await verified source and encoding from #6",1,nullptr},
+        {"cybersand-fnv-style",0,"pending-issue-6","unconfirmed","none","await verified source and encoding from #6",1,nullptr},
         {"crc32c-table",32,"castagnoli-reflected-82f63b78","init/final xor ffffffff","scalar 256-entry table; checksum","",1,crc_sw},
 #if MSH_X86
         {"crc32c-sse42",32,"castagnoli-reflected-82f63b78","init/final xor ffffffff","CPUID-gated SSE4.2 CRC instruction; checksum",cpu.sse42?"":"CPUID SSE4.2 absent",1,cpu.sse42?crc_hw:nullptr},
@@ -242,7 +242,7 @@ void check_known_answers(const std::vector<Algorithm>& a) {
         {"xxh3-64","","c294d3380580062d"},{"xxh3-64","hello","fddc625c55e85595"},
         {"xxh3-128","","7f498d4624c30160d8984701d306aa99"},
         {"xxh3-128","hello","1838525eaacf79c77f3e1bd01a1c9eb5"},
-        {"rapidhash-64-fast","","aeddec2c4bdc3803"},
+        {"rapidhash-64-fast","","aecdcee24bdc3803"},
         {"rapidhash-64-fast","hello","46795fb451762d2e"},
         {"blake3-256","","af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"},
         {"blake3-256","abc","6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85"},

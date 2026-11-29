@@ -61,7 +61,7 @@ Result measure(const Algorithm& a,const Case& c,const Byte* data,std::size_t cal
     }
     const auto finish=Clock::now();
     return {std::chrono::duration_cast<std::chrono::nanoseconds>(finish-start).count(),
-            lane[0]^lane[1]^lane[2]^lane[3]^static_cast<std::uint64_t>(slot)};
+            lane[0]+3*lane[1]+5*lane[2]+7*lane[3]+static_cast<std::uint64_t>(slot)};
 }
 void inventory(const Cpu& c,const std::vector<Algorithm>& a) {
     std::cout<<"algorithm,bits,revision,seed,dispatch,status,reason,alignment,cpu,x86,cpuid_sse42,cpuid_aes,cpuid_pclmul,cpuid_sha,cpuid_avx,cpuid_avx2,cpuid_avx512f,cpuid_osxsave\n";
@@ -113,7 +113,7 @@ void run(std::string_view profile,const std::vector<Algorithm>& a) {
             // Emit the warm-up witness too, so the optimiser cannot discard its hashes.
             auto w=measure(x,c,data,warm); auto result=measure(x,c,data,c.count);
             if(result.ns<=0) throw std::runtime_error("timer resolution insufficient");
-            std::cout<<warm<<",ok,"<<result.ns<<','<<(result.witness^w.witness)<<'\n';
+            std::cout<<warm<<",ok,"<<result.ns<<','<<(result.witness+3*w.witness)<<'\n';
         }
     }
 }

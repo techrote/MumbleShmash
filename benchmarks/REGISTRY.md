@@ -8,7 +8,7 @@ Research-only adapters; no production API or license for new project code is ass
 | murmur3-x86-128 | 128 | same | different algorithm, not compatible with x64-128 |
 | murmur3-x64-128 | 128 | same | aligned only; u32 seed 0 |
 | fnv1a-64 | 64 | standard FNV-1a (offset 14695981039346656037; prime 1099511628211), local benchmark adapter | not engine-equivalent unless independently confirmed |
-| cybersand-fnv-style | TBD | HOLD #6 | unverified source/seed/encoding; not measured |
+| cybersand-fnv-style | TBD | HOLD #6 | unverified source/seed/encoding; width 0 is the unavailable/unknown sentinel; not measured |
 | crc32c-table | 32 | Castagnoli reversed polynomial 82f63b78, benchmark adapter | init/final xor ffffffff; software table, checksum |
 | crc32c-sse42 | 32 | same | x86 CPUID SSE4.2 gating; explicit CRC intrinsics; bytewise parity check; non-x86 unavailable |
 | xxh3-64 / xxh3-128 | 64 / 128 | xxHash v0.8.3 e626a72bc2321cd320e953a0ccf1584cad60f363, BSD-2-Clause, optional Git checkout | default secret, unseeded; header inline; compile-time vector configuration |

@@ -34,6 +34,7 @@ def main():
         "git_head": ["git","-C",str(repo),"rev-parse","HEAD"],
         "git_status": ["git","-C",str(repo),"status","--porcelain"],
         "git_diff": ["git","-C",str(repo),"diff","HEAD","--stat"],
+        "reference_blobs": ["git","-C",str(repo),"ls-tree","HEAD","upstream/murmur3/MurmurHash3.cpp","upstream/murmur3/MurmurHash3.h"],
     }
     if sys.platform.startswith("linux"):
         commands.update(cpu=["lscpu","--json"], mem=["cat","/proc/meminfo"],
