@@ -91,7 +91,7 @@ External owner-downloadable archive: MumbleShmash-CANDIDATE-SELECTION-001-predec
 gh api repos/techrote/MumbleShmash/actions/artifacts/15332215950/zip > github-actions-artifact-15332215950.zip
 sha256sum github-actions-artifact-15332215950.zip
 ```
-Use IDs in JSON; expected SHA-256 is original ZIP bytes, not extracted/re-zipped. PowerShell Get-FileHash -Algorithm SHA256. Verify raw file hashes against internal metadata. Binary hashes producer records only if executable absent. Integrated artifacts indexed separately from live metadata; not all independently downloaded. No large Git archives or release assets.
+Use IDs in JSON; expected SHA-256 is original ZIP bytes, not extracted/re-zipped. PowerShell Get-FileHash -Algorithm SHA256. Verify raw file hashes against internal metadata. Binary hashes producer records only if executable absent. [Integrated artifact index](CANDIDATE-SELECTION-001-INTEGRATED-ARTIFACTS.json) lists 22 exact-application ZIPs from live GitHub metadata; metadata-only custody, not independently downloaded/rehash-verified in this session. No large Git archives or release assets.
 
 ## 5. Next wave and reproduction
 
