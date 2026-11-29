@@ -77,6 +77,7 @@ def main():
         (a.output/(name+".stderr.txt")).write_text(info.get("stderr",info.get("error","")),encoding="utf-8")
         save()
         if info.get("returncode")!=0:
+            print(info.get("stderr",info.get("error","")),file=sys.stderr)
             raise SystemExit(f"{name} failed; evidence retained in {a.output}")
     summarize(a.output/"raw.csv",a.output/"summary.csv")
     meta["utc_finish"]=datetime.datetime.now(datetime.timezone.utc).isoformat()

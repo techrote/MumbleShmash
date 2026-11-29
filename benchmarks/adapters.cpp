@@ -241,7 +241,7 @@ void check_known_answers(const std::vector<Algorithm>& a) {
         {"crc32c-sse42","","00000000"},{"crc32c-sse42","123456789","839206e3"},
         {"xxh3-64","","c294d3380580062d"},{"xxh3-64","hello","fddc625c55e85595"},
         {"xxh3-128","","7f498d4624c30160d8984701d306aa99"},
-        {"xxh3-128","hello","1838525eaacf79c77f3e1bd01a1c9eb5"},
+        {"xxh3-128","hello","1838525eaacf79c77f3e1b07adc1e9b5"},
         {"rapidhash-64-fast","","aecdcee24bdc3803"},
         {"rapidhash-64-fast","hello","46795fb451762d2e"},
         {"blake3-256","","af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"},

@@ -40,4 +40,6 @@ def rapid_short(b):
 
 if __name__=="__main__":
     print("murmur3-x86-128 hello",murmur_x86_128_hello())
+    # Independent xxHash 0.8.3 library reported these integer words; encode mechanically.
+    print("xxh3-128 hello",struct.pack("<QQ",0xc779cfaa5e523818,0xb5e9c1ad071b3e7f).hex())
     for b in (b"",b"hello"): print("rapidhash",repr(b),rapid_short(b))
