@@ -11,6 +11,7 @@ The qualified application is the code/evidence head below. Documentation commits
 - Base main: `0355bea90ecff1076866237a5fe04b8b9dfa0e64`
 - Integration branch: `integration/msh-foundations-001`
 - Draft/HOLD PR: https://github.com/techrote/MumbleShmash/pull/11
+- Initial handover documentation commit: `9972d5940112d82e080a5d47b3bed655ebaac205` — documentation-only, later than and excluded from the qualified application identity.
 
 Exact predecessor heads retained as merge parents:
 
