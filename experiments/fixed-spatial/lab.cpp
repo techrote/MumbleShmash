@@ -96,6 +96,13 @@ void tests(){
             bool rejected=false;try{(void)fixed_checked(kinds[k],v.first(n-1));}catch(const std::exception&){rejected=true;}require(rejected,"unsupported extent");
         }
     }
+    // Deliberate actual algebraic collision, independently derived by inversion
+    // of the odd-word lane. A positive random bit screen does NOT refute this.
+    const Bytes coord_a(16,0);
+    const Bytes coord_b{1,0,0,0,0,0,0,0,0x71,0xdc,0x0e,0x8a,0xd6,0x4d,0xee,0x31};
+    auto ca=fixed_checked(Kind::coord,coord_a),cb=fixed_checked(Kind::coord,coord_b);
+    require(ca==0x9b1bb2a193629d82ULL&&ca==cb&&!exact_filter(ca,cb,coord_a,coord_b),"negative chosen-collision witness");
+    std::cout<<"known-negative-coordinate-collision,"<<std::hex<<ca<<std::dec<<"\n";
     const Bytes hello{'h','e','l','l','o'};
     require(fnv(hello)==0x005a0d15131ec7a1ULL&&fnv(hello,14695981039346656037ULL)==0xa430d84680aabd0bULL,"FNV controls");
     require(murmur(hello)==D128{0xcbd8a7b341bd9b02ULL,0x5b1e906a48ae1d19ULL},"Murmur KAT");
@@ -182,6 +189,45 @@ void fixed_file(Kind k,const char* path){
     case Kind::inertial:fixed_bench<Kind::inertial,38>(slots);break;case Kind::proposal:fixed_bench<Kind::proposal,40>(slots);break;}
     stages(k,slots);
 }
+void structured_file(Kind k,const char* path){
+    std::ifstream f(path,std::ios::binary);require(bool(f),"fixture open");
+    const auto n=width(k);Bytes b(n);U64 i=0;
+    std::cout<<"index,hash_u64_hex\n";
+    while(f.read(reinterpret_cast<char*>(b.data()),std::streamsize(n))){
+        std::cout<<i++<<","<<std::hex<<std::setfill('0')<<std::setw(16)<<fixed_checked(k,b)<<std::dec<<"\n";
+    }
+    require(f.eof()&&f.gcount()==0&&i>0,"truncated or empty structured fixture");
+}
+void equality_bench(){
+    // Separate non-authoritative filter cost; distinct input pairs, late
+    // differences, actual 16-byte algebraic collision and exact equality.
+    std::cout<<"kind,scenario,trial,calls,elapsed_ns,accepted\n";
+    U64 rng=42;
+    for(std::size_t k=0;k<kinds.size();++k){
+        const auto n=width(kinds[k]);
+        struct Pair{Bytes a,b;U64 ha,hb;};
+        std::vector<Pair> v;
+        for(unsigned i=0;i<4096;++i){
+            Bytes a(n);for(auto& x:a)x=B(random_word(rng));
+            v.push_back({a,a,0,0});
+        }
+        for(int scenario=0;scenario<3;++scenario){
+            const char* label=scenario==0?"equal-hit":scenario==1?"digest-miss":"forced-equal-digest-late-byte";
+            for(auto& p:v){
+                p.b=p.a;if(scenario)p.b.back()^=1;
+                p.ha=fixed_checked(kinds[k],p.a);
+                p.hb=scenario==2?p.ha:fixed_checked(kinds[k],p.b);
+            }
+            for(int trial=0;trial<5;++trial){
+                U64 accepted=0;auto t=Clock::now();
+                for(int repeat=0;repeat<32;++repeat)for(const auto& p:v)accepted+=exact_filter(p.ha,p.hb,p.a,p.b);
+                auto elapsed=ns(t);
+                require(accepted==(scenario==0?U64(v.size())*32:0),"equality witness");
+                std::cout<<names[k]<<","<<label<<","<<trial<<","<<v.size()*32<<","<<elapsed<<","<<accepted<<"\n";
+            }
+        }
+    }
+}
 void quality(U64 seed){
     std::cout<<"kind,index,input_hex,hash_a,hash_b\n";
     U64 rng=seed;
@@ -215,11 +261,11 @@ template<class H> void table_run(const char* name){
         std::cout<<name<<","<<r<<","<<hit<<","<<keys.size()*64<<","<<elapsed<<","<<map.bucket_count()<<","<<max_bucket<<","<<witness<<"\n";
     }
 }
-void spatial_bench(int side,int leaf,bool dense){
+void spatial_bench(int side,int leaf,bool dense,bool profile=false){
     require(side>=128&&side<=8192&&side%128==0&&(leaf==16||leaf==32||leaf==64),"bench bounds");
     const auto origin=-std::int64_t(side/256)*128;
     const int across=side/leaf;const int total=across*across;
-    std::cout<<"mixer,side,leaf,dense,dirty_per_mille,scattered,trial,mutate_ns,incremental_ns,full_ns,leaves_seen,leaves_hashed,parents_hashed,records_inc,records_full,leaf_bytes_inc,leaf_bytes_full,parent_bytes_inc,parent_bytes_full,root_bytes,leaf_capacity_bytes,entry_capacity_bytes,chunk_object_bytes,witness0,witness1\n";
+    std::cout<<"mixer,side,leaf,dense,dirty_per_mille,scattered,trial,mutate_ns,incremental_ns,full_ns,leaves_seen,leaves_hashed,parents_hashed,records_inc,records_full,leaf_bytes_inc,leaf_bytes_full,parent_bytes_inc,parent_bytes_full,root_bytes,leaf_capacity_bytes,entry_capacity_bytes,chunk_object_bytes,witness0,witness1,leaf_encode_ns,leaf_mix_ns,parent_ns,root_ns,full_leaf_encode_ns,full_leaf_mix_ns,full_parent_ns,full_root_ns\n";
     for(auto m:mixers()){
         World w(origin,origin,side,leaf,m);
         for(int y=0;y<side;y+=128)for(int x=0;x<side;x+=128)w.allocate({(origin+x)/128,(origin+y)/128});
@@ -232,11 +278,11 @@ void spatial_bench(int side,int leaf,bool dense){
             std::iota(order.begin(),order.end(),0);if(scatter)std::shuffle(order.begin(),order.end(),rng);
             int count=ratio==0?0:std::max(1,total*ratio/1000);auto t=Clock::now();
             for(int i=0;i<count;++i){int j=order[std::size_t(i)];w.set(origin+(j%across)*leaf,origin+(j/across)*leaf,sample(++value));}
-            auto mutate=ns(t);Stats a,b;t=Clock::now();auto root=w.incremental(a);auto inc=ns(t);
+            auto mutate=ns(t);Stats a,b;a.profile=b.profile=profile;t=Clock::now();auto root=w.incremental(a);auto inc=ns(t);
             t=Clock::now();auto oracle=w.full(b);auto full=ns(t);require(root==oracle,"bench oracle divergence");
             require(a.leaves_hashed==U64(count),"dirty fraction mismatch");
             const auto mem=w.memory();
-            std::cout<<mixer_name(m)<<","<<side<<","<<leaf<<","<<dense<<","<<ratio<<","<<scatter<<","<<trial<<","<<mutate<<","<<inc<<","<<full<<","<<a.leaves_seen<<","<<a.leaves_hashed<<","<<a.parents_hashed<<","<<a.records<<","<<b.records<<","<<a.leaf_bytes<<","<<b.leaf_bytes<<","<<a.parent_bytes<<","<<b.parent_bytes<<","<<a.root_bytes<<","<<mem.leaf_capacity_bytes<<","<<mem.entry_capacity_bytes<<","<<mem.chunk_object_bytes<<","<<root[0]<<","<<root[1]<<"\n";
+            std::cout<<mixer_name(m)<<","<<side<<","<<leaf<<","<<dense<<","<<ratio<<","<<scatter<<","<<trial<<","<<mutate<<","<<inc<<","<<full<<","<<a.leaves_seen<<","<<a.leaves_hashed<<","<<a.parents_hashed<<","<<a.records<<","<<b.records<<","<<a.leaf_bytes<<","<<b.leaf_bytes<<","<<a.parent_bytes<<","<<b.parent_bytes<<","<<a.root_bytes<<","<<mem.leaf_capacity_bytes<<","<<mem.entry_capacity_bytes<<","<<mem.chunk_object_bytes<<","<<root[0]<<","<<root[1]<<","<<a.leaf_encode_ns<<","<<a.leaf_mix_ns<<","<<a.parent_ns<<","<<a.root_ns<<","<<b.leaf_encode_ns<<","<<b.leaf_mix_ns<<","<<b.parent_ns<<","<<b.root_ns<<"\n";
         }
     }
 }
@@ -246,8 +292,10 @@ int main(int argc,char** argv){
         if(mode=="--test"&&argc==2)tests();
         else if(mode=="--quality"&&argc==3){U64 seed=std::stoull(argv[2]);require(seed==42||seed==43,"preregistered seed");quality(seed);}
         else if(mode=="--fixed"&&argc==4)fixed_file(kind(argv[2]),argv[3]);
+        else if(mode=="--structured"&&argc==4)structured_file(kind(argv[2]),argv[3]);
+        else if(mode=="--equality"&&argc==2)equality_bench();
         else if(mode=="--coord-table"&&argc==2){std::cout<<"algorithm,trial,hit,calls,elapsed_ns,buckets,max_bucket,witness\n";table_run<EngineHasher>("engine-shaped-coord-hash");table_run<FixedHasher>("fixed-coordinate-v1");}
-        else if(mode=="--spatial"&&argc==5)spatial_bench(std::stoi(argv[2]),std::stoi(argv[3]),std::stoi(argv[4])!=0);
+        else if((mode=="--spatial"||mode=="--spatial-profile")&&argc==5)spatial_bench(std::stoi(argv[2]),std::stoi(argv[3]),std::stoi(argv[4])!=0,mode=="--spatial-profile");
         else throw std::invalid_argument("bad command/arity");
     }catch(const std::exception& e){std::cerr<<"FAIL: "<<e.what()<<"\n";return 1;}
 }

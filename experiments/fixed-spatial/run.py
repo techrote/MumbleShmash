@@ -108,6 +108,36 @@ def analyze_quality(raw, seed):
     return result
 
 
+def analyze_structured(raw, fixture, kind):
+    """Compiled candidate vs independent oracle, exact duplicate handling."""
+    _,n=KINDS[kind]
+    data=fixture.read_bytes()
+    unique={}
+    digest_counts=collections.Counter()
+    low=collections.Counter()
+    rows=0
+    with raw.open(newline="",encoding="ascii") as f:
+        for row in csv.DictReader(f):
+            if int(row["index"])!=rows:
+                raise RuntimeError("noncanonical structured index")
+            p=data[rows*n:(rows+1)*n]
+            h=int(row["hash_u64_hex"],16)
+            if h!=oracle(kind,p):
+                raise RuntimeError("structured oracle mismatch")
+            if p in unique:
+                if unique[p]!=h:
+                    raise RuntimeError("non-deterministic duplicate")
+            else:
+                unique[p]=h;digest_counts[h]+=1;low[h&255]+=1
+            rows+=1
+    if rows*n!=len(data):
+        raise RuntimeError("structured length mismatch")
+    return {"rows":rows,"distinct_keys":len(unique),"duplicate_inputs":rows-len(unique),
+            "colliding_pairs":sum(v*(v-1)//2 for v in digest_counts.values()),
+            "low8_histogram":[low[i] for i in range(256)],
+            "classification":"descriptive structured keys, non-IID"}
+
+
 def fixed_summary(paths):
     out=[]
     for p in paths:
@@ -191,9 +221,13 @@ def main():
         capture([sys.executable,BRIDGE/"fixture_bridge.py","verify","--manifest",manifest,"--root",fixtures],out/"bridge-verify.log")
         cases=json.loads(manifest.read_text())["cases"]
         paths=[]
+        structured={}
         for c in cases:
             dest=out/("fixed-"+c["file"]+".csv")
             capture([exe,"--fixed",c["kind"],fixtures/c["file"]],dest);paths.append(dest)
+            raw=out/("structured-"+c["file"]+".csv")
+            capture([exe,"--structured",c["kind"],fixtures/c["file"]],raw)
+            structured[c["id"]]=analyze_structured(raw,fixtures/c["file"],c["kind"])
         # Independently labelled proposal: no foundation bridge support, separate manifest.
         proposal=out/"proposal40.bin"
         with proposal.open("wb") as f:
@@ -204,6 +238,11 @@ def main():
              "record_bytes":40,"records":side*side,"source":"engine PR800 world_generation.cpp:1666-1675",
              "real_stream_capture":False},indent=2))
         dest=out/"fixed-proposal40.csv";capture([exe,"--fixed","proposal40",proposal],dest);paths.append(dest)
+        raw=out/"structured-proposal40.csv"
+        capture([exe,"--structured","proposal40",proposal],raw)
+        structured["proposal40/synthetic"]=analyze_structured(raw,proposal,"proposal40")
+        (out/"structured-summary.json").write_text(json.dumps(structured,indent=2))
+        capture([exe,"--equality"],out/"exact-equality.csv")
         (out/"fixed-summary.json").write_text(json.dumps(fixed_summary(paths),indent=2))
         capture([exe,"--coord-table"],out/"coord-table.csv")
         scenarios=[(128,16,1),(128,32,1),(128,64,1),(512,32,0)]
@@ -213,12 +252,15 @@ def main():
         for s,l,d in scenarios:
             dest=out/f"spatial-{s}-{l}-{d}.csv";capture([exe,"--spatial",s,l,d],dest);spatial.append(dest)
         (out/"spatial-summary.json").write_text(json.dumps(spatial_summary(spatial),indent=2))
+        # Intrusive phase clocks: separate runs; never substitute for unprofiled wall time.
+        for s,l,d in ([(128,32,1)] if a.profile=="smoke" else [(512,32,1),(2048,32,1),(8192,32,0)]):
+            capture([exe,"--spatial-profile",s,l,d],out/f"profiled-spatial-{s}-{l}-{d}.csv")
         metadata["elapsed_seconds"]=time.time()-start
         metadata["status"]="EXECUTED; quality screen flags require review; HOLD"
         (out/"metadata.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
     finally:
         # Always retain partial failures, stderr and custody. No self-hash.
-        entries={str(f.relative_to(out)):sha(f) for f in sorted(out.rglob("*")) if f.is_file() and f.name!="sha256.json"}
+        entries={f.relative_to(out).as_posix():sha(f) for f in sorted(out.rglob("*")) if f.is_file() and f.name!="sha256.json"}
         (out/"sha256.json").write_text(json.dumps(entries,indent=2),encoding="utf-8")
 
 

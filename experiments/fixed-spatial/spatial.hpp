@@ -1,5 +1,6 @@
 #pragma once
 #include "fixed.hpp"
+#include <chrono>
 #include <limits>
 #include <memory>
 #include <tuple>
@@ -13,7 +14,15 @@ struct Meta{
     U64 epoch=0,policy=0,event=0;bool settled=false;
     bool operator==(const Meta&)const=default;
 };
-struct Stats{U64 leaves_seen=0,leaves_hashed=0,parents_hashed=0,records=0,leaf_bytes=0,parent_bytes=0,root_bytes=0;};
+struct Stats{
+    U64 leaves_seen=0,leaves_hashed=0,parents_hashed=0,records=0,leaf_bytes=0,parent_bytes=0,root_bytes=0;
+    bool profile=false;
+    U64 leaf_encode_ns=0,leaf_mix_ns=0,parent_ns=0,root_ns=0;
+};
+using PhaseClock=std::chrono::steady_clock;
+inline U64 phase_ns(PhaseClock::time_point t){
+    return U64(std::chrono::duration_cast<std::chrono::nanoseconds>(PhaseClock::now()-t).count());
+}
 struct Memory{U64 leaf_capacity_bytes=0,entry_capacity_bytes=0,chunk_object_bytes=0;};
 class World {
     struct Leaf{std::vector<Entry> cells;U64 generation=0,cached_generation=0;D128 cached{};};
@@ -79,15 +88,25 @@ class World {
         return p;
     }
     D128 hash_leaf(Coord c,int id,const Leaf& l,Stats& s)const{
-        auto p=leaf_bytes(c,id,l);++s.leaves_hashed;s.records+=l.cells.size();s.leaf_bytes+=p.size();
-        return digest(mixer_,p);
+        const auto t=s.profile?PhaseClock::now():PhaseClock::time_point{};
+        auto p=leaf_bytes(c,id,l);
+        const auto m=s.profile?PhaseClock::now():PhaseClock::time_point{};
+        auto d=digest(mixer_,p);
+        if(s.profile){s.leaf_encode_ns+=U64(std::chrono::duration_cast<std::chrono::nanoseconds>(m-t).count());s.leaf_mix_ns+=phase_ns(m);}
+        ++s.leaves_hashed;s.records+=l.cells.size();s.leaf_bytes+=p.size();
+        return d;
     }
     D128 hash_chunk(Coord c,bool awake,const std::vector<D128>& children,Stats& s)const{
-        auto p=chunk_bytes(c,awake,children);++s.parents_hashed;s.parent_bytes+=p.size();
-        return digest(mixer_,p);
+        const auto t=s.profile?PhaseClock::now():PhaseClock::time_point{};
+        auto p=chunk_bytes(c,awake,children);auto d=digest(mixer_,p);
+        if(s.profile)s.parent_ns+=phase_ns(t);
+        ++s.parents_hashed;s.parent_bytes+=p.size();return d;
     }
     D128 hash_root(const std::vector<std::pair<Coord,D128>>& children,Stats& s)const{
-        auto p=root_bytes(children);s.root_bytes=p.size();return digest(mixer_,p);
+        const auto t=s.profile?PhaseClock::now():PhaseClock::time_point{};
+        auto p=root_bytes(children);auto d=digest(mixer_,p);
+        if(s.profile)s.root_ns+=phase_ns(t);
+        s.root_bytes=p.size();return d;
     }
 public:
     struct Ticket{

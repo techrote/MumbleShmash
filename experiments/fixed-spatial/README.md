@@ -50,3 +50,10 @@ Evidence directory includes exact source/tree, CMakeCache, executable SHA-256 an
 ## Independent dispositions
 
 A and B may be rejected independently. No claim of 1.2–2x over XXH3, improved FPS, complete physical identity, or measured engine lookup acceleration without actual evidence. Current mission prototype uses fixed candidate only for record research and conventional mixers in hierarchy. Spatial work reduction is not evidence for novel mixing quality.
+
+
+## Second-pass additions
+
+The actual constructible coordinate collision is retained in the compiled contract test: distinct signed 64-bit keys (0,0) and (1,3597898736150174833) produce numerical digest 9b1bb2a193629d82; independent exact equality rejects the hit. The latter lies outside the bounded spatial model, but inside the fixed-coordinate API. By design the two lane transformations are individually invertible for a full word and the final sum can be held fixed by inverting the other lane. Thus a successful bit-0 random screen is insufficient. Fixed64-v1 is a rejected research candidate for general-purpose advancement, not an algorithm to integrate. Keep all performance/quality negatives.
+
+Added compiled structured digest dumps and independent oracle/deduplicated pair counts for all bridge cases, exact-equality hit/digest-miss/forced-match late-byte timing, and separate intrusive spatial phase runs (leaf canonical encoding, leaf mixing, parent node encoding+mixing, root/global encoding+mixing). Never use intrusive samples as the main crossover measurement. Phase clocks exclude parent child-list assembly and include timer overhead. No allocation count or true journal baseline; these remain NOT_RUN. See RESULTS-INITIAL.md for the first exact-application evidence and negative findings.

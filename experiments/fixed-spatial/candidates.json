@@ -1,7 +1,7 @@
 [
   {
     "schema": "msh-candidate-registration-v1",
-    "disposition": "HOLD",
+    "disposition": "HOLD — REJECTED FOR GENERAL-PURPOSE ADVANCEMENT",
     "version": 1,
     "parent_lineage": {
       "repository": "https://github.com/aappleby/smhasher",
@@ -40,7 +40,10 @@
       "protocol_revision": "qualification/PROTOCOL.md v1",
       "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
       "test_results": "see exact-head workflow and artifacts; no full quality promotion",
-      "reviewer": "same-session second pass only; external NOT_RUN"
+      "reviewer": "same-session second pass only; external NOT_RUN",
+      "known_failures": [
+        "Competitive performance target not met; actual coordinate chosen collision witness. See RESULTS-INITIAL.md."
+      ]
     },
     "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
     "licensing_review": "HOLD; no new license selected",
@@ -57,7 +60,7 @@
   },
   {
     "schema": "msh-candidate-registration-v1",
-    "disposition": "HOLD",
+    "disposition": "HOLD — REJECTED FOR GENERAL-PURPOSE ADVANCEMENT",
     "version": 1,
     "parent_lineage": {
       "repository": "https://github.com/aappleby/smhasher",
@@ -96,7 +99,10 @@
       "protocol_revision": "qualification/PROTOCOL.md v1",
       "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
       "test_results": "see exact-head workflow and artifacts; no full quality promotion",
-      "reviewer": "same-session second pass only; external NOT_RUN"
+      "reviewer": "same-session second pass only; external NOT_RUN",
+      "known_failures": [
+        "Competitive performance target not met; actual coordinate chosen collision witness. See RESULTS-INITIAL.md."
+      ]
     },
     "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
     "licensing_review": "HOLD; no new license selected",
@@ -113,7 +119,7 @@
   },
   {
     "schema": "msh-candidate-registration-v1",
-    "disposition": "HOLD",
+    "disposition": "HOLD — REJECTED FOR GENERAL-PURPOSE ADVANCEMENT",
     "version": 1,
     "parent_lineage": {
       "repository": "https://github.com/aappleby/smhasher",
@@ -152,7 +158,10 @@
       "protocol_revision": "qualification/PROTOCOL.md v1",
       "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
       "test_results": "see exact-head workflow and artifacts; no full quality promotion",
-      "reviewer": "same-session second pass only; external NOT_RUN"
+      "reviewer": "same-session second pass only; external NOT_RUN",
+      "known_failures": [
+        "Competitive performance target not met; actual coordinate chosen collision witness. See RESULTS-INITIAL.md."
+      ]
     },
     "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
     "licensing_review": "HOLD; no new license selected",
@@ -169,7 +178,7 @@
   },
   {
     "schema": "msh-candidate-registration-v1",
-    "disposition": "HOLD",
+    "disposition": "HOLD — REJECTED FOR GENERAL-PURPOSE ADVANCEMENT",
     "version": 1,
     "parent_lineage": {
       "repository": "https://github.com/aappleby/smhasher",
@@ -208,7 +217,10 @@
       "protocol_revision": "qualification/PROTOCOL.md v1",
       "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
       "test_results": "see exact-head workflow and artifacts; no full quality promotion",
-      "reviewer": "same-session second pass only; external NOT_RUN"
+      "reviewer": "same-session second pass only; external NOT_RUN",
+      "known_failures": [
+        "Competitive performance target not met; actual coordinate chosen collision witness. See RESULTS-INITIAL.md."
+      ]
     },
     "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
     "licensing_review": "HOLD; no new license selected",
@@ -225,7 +237,7 @@
   },
   {
     "schema": "msh-candidate-registration-v1",
-    "disposition": "HOLD",
+    "disposition": "HOLD — REJECTED FOR GENERAL-PURPOSE ADVANCEMENT",
     "version": 1,
     "parent_lineage": {
       "repository": "https://github.com/aappleby/smhasher",
@@ -264,7 +276,10 @@
       "protocol_revision": "qualification/PROTOCOL.md v1",
       "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
       "test_results": "see exact-head workflow and artifacts; no full quality promotion",
-      "reviewer": "same-session second pass only; external NOT_RUN"
+      "reviewer": "same-session second pass only; external NOT_RUN",
+      "known_failures": [
+        "Competitive performance target not met; actual coordinate chosen collision witness. See RESULTS-INITIAL.md."
+      ]
     },
     "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
     "licensing_review": "HOLD; no new license selected",
@@ -281,7 +296,7 @@
   },
   {
     "schema": "msh-candidate-registration-v1",
-    "disposition": "HOLD",
+    "disposition": "HOLD — REJECTED FOR GENERAL-PURPOSE ADVANCEMENT",
     "version": 1,
     "parent_lineage": {
       "repository": "https://github.com/aappleby/smhasher",
@@ -320,7 +335,10 @@
       "protocol_revision": "qualification/PROTOCOL.md v1",
       "holdout_recipe": "preregistered 42/43 distinct bit0 cohorts; m=768, alpha=.01",
       "test_results": "see exact-head workflow and artifacts; no full quality promotion",
-      "reviewer": "same-session second pass only; external NOT_RUN"
+      "reviewer": "same-session second pass only; external NOT_RUN",
+      "known_failures": [
+        "Competitive performance target not met; actual coordinate chosen collision witness. See RESULTS-INITIAL.md."
+      ]
     },
     "performance_evidence": "run.py raw repeated trials; hosted illustrative, owner NOT_RUN",
     "licensing_review": "HOLD; no new license selected",
