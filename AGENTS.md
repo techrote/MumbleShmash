@@ -1,0 +1,3 @@
+# Engineering instructions
+
+Read docs/RESEARCH_CHARTER.md, docs/ROADMAP.md, docs/QUALIFICATION.md, docs/ALGORITHM_REGISTRY.md and integrations/cybersand/README.md before work. Discover live issues and PRs; do not restart or duplicate another lane. Use bounded named research missions and Draft/HOLD for new algorithms, retain negative results, and attach exact revision and commands. Never mutate upstream/murmur3 source or claim unmeasured improvements. Do not change CyberSand or external repositories without a separately authorised integration mission. Do not publish or select a license for new project code without owner approval. Review output semantics, portability and quality independently. Existing green CI is not a substitute for qualification.
