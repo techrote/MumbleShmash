@@ -1,0 +1,256 @@
+{
+  "schema": "msh-classic-lane-registry-v1",
+  "foundation": {
+    "application": "d5d585e963daf32229b9daff4a6e30fe18b9f994",
+    "tree": "b5ff5f8747e88758963c7848255c30d734047d10",
+    "preregistration": "e9a1b7eecb2ff82096b554d61ee9991ba0731f96"
+  },
+  "candidates": [
+    {
+      "schema": "msh-candidate-registration-v1",
+      "disposition": "HOLD",
+      "algorithm_id": "msh-classic-independent128-v1",
+      "version": 1,
+      "parent_lineage": {
+        "repository": "https://github.com/aappleby/smhasher",
+        "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+        "parent_algorithm": "MurmurHash3_x64_128",
+        "changed_stages": [
+          "independent per-block lanes; original final cross-add"
+        ],
+        "pseudocode": "PREREGISTRATION.md and reference.py"
+      },
+      "implementation": {
+        "source_commit": null,
+        "binary_sha256": null,
+        "scalar_reference": "reference.py",
+        "accelerated_paths": [],
+        "feature_detection": null,
+        "fallback": "portable C++20 candidate.hpp; same digest on LE and explicit-load fallback"
+      },
+      "contract": {
+        "category": "exploratory-general-purpose",
+        "digest_bits": 128,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "non-adversarial research byte strings",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": null,
+        "spatial_state_contract": null
+      },
+      "intended_application": "research only",
+      "maximum_population": null,
+      "collision_budget": null,
+      "known_vectors": "reference.py; safety evidence and oracle",
+      "qualification": {
+        "protocol_revision": "PREREGISTRATION.md v1",
+        "corpus_ids": [
+          "training",
+          "holdout",
+          "structured",
+          "safety"
+        ],
+        "holdout_recipe": "prefix 0x48; seed 0x484f4c444f555401",
+        "raw_evidence": [],
+        "test_results": [],
+        "known_failures": [],
+        "uncertainties": [
+          "full SMHasher3 candidate campaign, fuzz, physical and independent review pending"
+        ],
+        "reviewer": null
+      },
+      "performance_evidence": null,
+      "licensing_review": null,
+      "owner_approval": null
+    },
+    {
+      "schema": "msh-candidate-registration-v1",
+      "disposition": "HOLD",
+      "algorithm_id": "msh-classic-stripe32-v1",
+      "version": 1,
+      "parent_lineage": {
+        "repository": "https://github.com/aappleby/smhasher",
+        "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+        "parent_algorithm": "MurmurHash3_x86_32",
+        "changed_stages": [
+          "alternating independent states; rotate/xor merge"
+        ],
+        "pseudocode": "PREREGISTRATION.md and reference.py"
+      },
+      "implementation": {
+        "source_commit": null,
+        "binary_sha256": null,
+        "scalar_reference": "reference.py",
+        "accelerated_paths": [],
+        "feature_detection": null,
+        "fallback": "portable C++20 candidate.hpp; same digest on LE and explicit-load fallback"
+      },
+      "contract": {
+        "category": "exploratory-general-purpose",
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "non-adversarial research byte strings",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": null,
+        "spatial_state_contract": null
+      },
+      "intended_application": "research only",
+      "maximum_population": null,
+      "collision_budget": null,
+      "known_vectors": "reference.py; safety evidence and oracle",
+      "qualification": {
+        "protocol_revision": "PREREGISTRATION.md v1",
+        "corpus_ids": [
+          "training",
+          "holdout",
+          "structured",
+          "safety"
+        ],
+        "holdout_recipe": "prefix 0x48; seed 0x484f4c444f555401",
+        "raw_evidence": [],
+        "test_results": [],
+        "known_failures": [],
+        "uncertainties": [
+          "full SMHasher3 candidate campaign, fuzz, physical and independent review pending"
+        ],
+        "reviewer": null
+      },
+      "performance_evidence": null,
+      "licensing_review": null,
+      "owner_approval": null
+    },
+    {
+      "schema": "msh-candidate-registration-v1",
+      "disposition": "HOLD",
+      "algorithm_id": "msh-classic-single64-v1",
+      "version": 1,
+      "parent_lineage": {
+        "repository": "https://github.com/aappleby/smhasher",
+        "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+        "parent_algorithm": "MurmurHash3_x64_128",
+        "changed_stages": [
+          "first word mixer and state update; single-state fmix"
+        ],
+        "pseudocode": "PREREGISTRATION.md and reference.py"
+      },
+      "implementation": {
+        "source_commit": null,
+        "binary_sha256": null,
+        "scalar_reference": "reference.py",
+        "accelerated_paths": [],
+        "feature_detection": null,
+        "fallback": "portable C++20 candidate.hpp; same digest on LE and explicit-load fallback"
+      },
+      "contract": {
+        "category": "exploratory-general-purpose",
+        "digest_bits": 64,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "non-adversarial research byte strings",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": null,
+        "spatial_state_contract": null
+      },
+      "intended_application": "research only",
+      "maximum_population": null,
+      "collision_budget": null,
+      "known_vectors": "reference.py; safety evidence and oracle",
+      "qualification": {
+        "protocol_revision": "PREREGISTRATION.md v1",
+        "corpus_ids": [
+          "training",
+          "holdout",
+          "structured",
+          "safety"
+        ],
+        "holdout_recipe": "prefix 0x48; seed 0x484f4c444f555401",
+        "raw_evidence": [],
+        "test_results": [],
+        "known_failures": [],
+        "uncertainties": [
+          "full SMHasher3 candidate campaign, fuzz, physical and independent review pending"
+        ],
+        "reviewer": null
+      },
+      "performance_evidence": null,
+      "licensing_review": null,
+      "owner_approval": null
+    },
+    {
+      "schema": "msh-candidate-registration-v1",
+      "disposition": "HOLD",
+      "algorithm_id": "msh-lite-xor64-v1",
+      "version": 1,
+      "parent_lineage": {
+        "repository": "https://github.com/aappleby/smhasher",
+        "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+        "parent_algorithm": "MurmurHash3_x64_128",
+        "changed_stages": [
+          "first word mixer, commutative xor; permutation collision predicted"
+        ],
+        "pseudocode": "PREREGISTRATION.md and reference.py"
+      },
+      "implementation": {
+        "source_commit": null,
+        "binary_sha256": null,
+        "scalar_reference": "reference.py",
+        "accelerated_paths": [],
+        "feature_detection": null,
+        "fallback": "portable C++20 candidate.hpp; same digest on LE and explicit-load fallback"
+      },
+      "contract": {
+        "category": "speculative-filter-negative-control",
+        "digest_bits": 64,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "only verified canonical equality; not authoritative",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": "memcmp of full canonical bytes and length after fingerprint match",
+        "spatial_state_contract": null
+      },
+      "intended_application": "research only",
+      "maximum_population": null,
+      "collision_budget": null,
+      "known_vectors": "reference.py; safety evidence and oracle",
+      "qualification": {
+        "protocol_revision": "PREREGISTRATION.md v1",
+        "corpus_ids": [
+          "training",
+          "holdout",
+          "structured",
+          "safety"
+        ],
+        "holdout_recipe": "prefix 0x48; seed 0x484f4c444f555401",
+        "raw_evidence": [],
+        "test_results": [],
+        "known_failures": [
+          "same-length full-word permutations collide analytically"
+        ],
+        "uncertainties": [
+          "full SMHasher3 candidate campaign, fuzz, physical and independent review pending"
+        ],
+        "reviewer": null
+      },
+      "performance_evidence": null,
+      "licensing_review": null,
+      "owner_approval": null
+    }
+  ]
+}
