@@ -22,6 +22,22 @@ static void measure(const byte* p,size_t n,size_t stride,size_t count,size_t b,c
  const auto& m=methods[idx];if(m.baseline&&(!m.baseline->hash||(m.baseline->alignment>1&&(reinterpret_cast<uintptr_t>(p)%m.baseline->alignment||stride%m.baseline->alignment))))continue;
  if(m.original&&(reinterpret_cast<uintptr_t>(p)%16||stride%16||std::endian::native!=std::endian::little))continue;
  auto work=[&](size_t rounds){uint64_t w=0;uint32_t out[16];
+ if(workload=="dependent-latency"){
+  // Same starting slot and digest-derived next index: one hash in flight.
+  // Fold all digest words; index uses first LE32 word for any width.
+  size_t slot=0;
+  for(size_t r=0;r<rounds;++r)for(size_t g=0;g<count;++g){
+   const byte* q=p+slot*stride;uint32_t h=0;
+   if(m.original){MurmurHash3_x86_32(q,int(n),0,&h);w=fold(w,h);}
+   else if(m.baseline){auto d=m.baseline->hash(q,n);
+    for(unsigned k=0;k<m.bits/8;k+=4){uint32_t x=0;
+     for(unsigned l=0;l<4&&k+l<m.bits/8;++l)x|=uint32_t(d[k+l])<<(8*l);
+     if(k==0)h=x;w=fold(w,x);}}
+   else {batch(q,n,stride,1,0,&h,m.mode);w=fold(w,h);}
+   slot=size_t(h)%count;
+  }
+  return w;
+ }
  for(size_t r=0;r<rounds;++r)for(size_t g=0;g<groups;++g){const byte* q=p+g*b*stride;
  if(m.original){for(size_t j=0;j<b;++j)MurmurHash3_x86_32(q+j*stride,int(n),0,out+j);}
  else if(m.baseline){for(size_t j=0;j<b;++j){auto d=m.baseline->hash(q+j*stride,n);for(unsigned k=0;k<m.bits/8;k+=4){uint32_t h=0;for(unsigned l=0;l<4&&k+l<m.bits/8;++l)h|=uint32_t(d[k+l])<<(8*l);w=fold(w,h);}}continue;}
@@ -52,7 +68,8 @@ int main(int argc,char** argv){
  std::mt19937_64 rng(20261129);
  for(size_t n:{0u,1u,2u,3u,4u,7u,8u,12u,15u,16u,24u,32u,64u,128u,256u,512u,4096u}){
  size_t stride=std::max(size_t(16),(n+15)&~size_t(15)),count=std::max(size_t(16),16384/stride);std::vector<uint64_t> storage((stride*count+31)/8);auto p=aligned(storage);
- for(size_t i=0;i<count*stride;++i)p[i]=byte(rng());for(size_t b:{1u,2u,4u,8u,16u})measure(p,n,stride,count,b,"fixed",trials,target,methods);}
+ for(size_t i=0;i<count*stride;++i)p[i]=byte(rng());for(size_t b:{1u,2u,4u,8u,16u})measure(p,n,stride,count,b,"fixed",trials,target,methods);
+ measure(p,n,stride,count,1,"dependent-latency",trials,target,methods);}
  // Offset 1: lane safe paths and unaligned-capable registry only.
  for(size_t n:{3u,7u,15u,16u,31u,64u,4096u}){
  size_t stride=std::max(size_t(16),(n+15)&~size_t(15)),count=std::max(size_t(16),16384/stride);

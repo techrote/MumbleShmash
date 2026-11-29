@@ -44,6 +44,7 @@ def main():
     if a.tests_only:return
     bench=exe("wide_bench");meta["binaries"]["wide_bench"]=sha(bench);save()
     capture([str(bench),a.profile],out/"fixed-bulk.csv",out/"fixed-bulk.stderr")
+    meta["cpu_dispatch_witness"]=(out/"fixed-bulk.stderr").read_text().splitlines()[0];save()
     ops=exe("wide_ops");meta["binaries"]["wide_ops"]=sha(ops);save()
     capture([str(ops)],out/"raw-operations.tsv",out/"raw-operations.stderr")
     seam=ROOT/"integrations/cybersand";fixtures=out/"fixtures";manifest=out/"bridge.json"

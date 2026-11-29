@@ -60,6 +60,21 @@ jobs:
             grep -qi aesenc wide-evidence/disassembly.txt
             grep -qi pclmul wide-evidence/disassembly.txt
           fi
+      - name: Windows machine-code witness
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force wide-evidence | Out-Null
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dump = Get-ChildItem (Join-Path $vs 'VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe') -ErrorAction SilentlyContinue | Sort-Object FullName -Descending | Select-Object -First 1
+          $lib = Get-ChildItem wide-build -Recurse -Filter wide.lib | Select-Object -First 1
+          if (!$dump -or !$lib) { 'NOT_RUN: dumpbin or wide.lib unavailable' | Set-Content wide-evidence/windows-disassembly.txt; exit 0 }
+          & $dump.FullName /DISASM $lib.FullName 2>&1 | Set-Content wide-evidence/windows-disassembly.txt
+          if ($LASTEXITCODE -ne 0) { throw 'dumpbin failed' }
+          foreach ($op in 'vpmulld','vpmuludq','aesenc','pclmul') {
+            if (!(Select-String -Path wide-evidence/windows-disassembly.txt -Pattern $op -Quiet)) { throw "missing ISA witness $op" }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
