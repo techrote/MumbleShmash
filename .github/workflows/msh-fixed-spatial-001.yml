@@ -1,0 +1,77 @@
+name: Fixed Spatial 001 research
+on:
+  pull_request:
+    paths:
+      - 'experiments/fixed-spatial/**'
+      - '.github/workflows/msh-fixed-spatial-001.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Acquire exact research controls
+        run: python benchmarks/deps.py --dir "${{ runner.temp }}/msh-fs-deps" --only xxhash rapid
+      - name: Configure and build isolated lane
+        run: |
+          cmake -S experiments/fixed-spatial -B "${{ runner.temp }}/msh-fs-build" -DCMAKE_BUILD_TYPE=Release "-DMSH_DEPS_DIR=${{ runner.temp }}/msh-fs-deps"
+          cmake --build "${{ runner.temp }}/msh-fs-build" --config Release --parallel
+          ctest --test-dir "${{ runner.temp }}/msh-fs-build" -C Release --output-on-failure
+      - name: Linux hosted repeated measurements
+        if: runner.os == 'Linux'
+        run: python experiments/fixed-spatial/run.py --exe "${{ runner.temp }}/msh-fs-build/msh_fixed_spatial" --build-dir "${{ runner.temp }}/msh-fs-build" --out "${{ runner.temp }}/msh-fs-evidence" --profile hosted
+      - name: Windows hosted repeated measurements
+        if: runner.os == 'Windows'
+        run: python experiments/fixed-spatial/run.py --exe "${{ runner.temp }}/msh-fs-build/Release/msh_fixed_spatial.exe" --build-dir "${{ runner.temp }}/msh-fs-build" --out "${{ runner.temp }}/msh-fs-evidence" --profile hosted
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fixed-spatial-${{ runner.os }}
+          path: |
+            ${{ runner.temp }}/msh-fs-evidence
+            ${{ runner.temp }}/msh-fs-build/Testing/Temporary
+          if-no-files-found: warn
+          retention-days: 90
+  sanitizer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: New portable code ASan UBSan
+        run: |
+          cmake -S experiments/fixed-spatial -B "$RUNNER_TEMP/msh-fs-san" -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DMSH_FS_SANITIZE=ON
+          cmake --build "$RUNNER_TEMP/msh-fs-san" --parallel
+          ctest --test-dir "$RUNNER_TEMP/msh-fs-san" --output-on-failure
+  parity:
+    needs: research
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: fixed-spatial-*
+          path: parity
+      - name: Compare canonical outputs across OS (not timings)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          for name in ('parity.txt','quality-42.csv','quality-43.csv'):
+              a=list(Path('parity/fixed-spatial-Linux').rglob(name))
+              b=list(Path('parity/fixed-spatial-Windows').rglob(name))
+              assert len(a)==len(b)==1,(a,b)
+              assert a[0].read_bytes()==b[0].read_bytes(),name
+              print(name,hashlib.sha256(a[0].read_bytes()).hexdigest())
+          PY
