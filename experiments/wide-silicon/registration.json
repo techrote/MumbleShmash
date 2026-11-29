@@ -1,0 +1,68 @@
+{
+  "schema": "msh-wide-implementation-registration-v1",
+  "disposition": "HOLD",
+  "algorithm_id": "murmur3-x86-32",
+  "version": "historical-pinned-digest",
+  "parent_lineage": {
+    "repository": "https://github.com/aappleby/smhasher",
+    "commit": "07bb4de10a63e8cc2e1724865454eba635742383",
+    "parent_algorithm": "MurmurHash3_x86_32",
+    "changed_stages": [],
+    "pseudocode": "README.md"
+  },
+  "implementations": [
+    {
+      "id": "wide-m32-serial-v1",
+      "source": "wide.cpp"
+    },
+    {
+      "id": "wide-m32-interleaved-v1",
+      "source": "wide.cpp"
+    },
+    {
+      "id": "wide-m32-avx2x8-v1",
+      "source": "avx2.cpp",
+      "requires": "CPUID XSAVE+OSXSAVE+AVX, XCR0[2:1], leaf7 AVX2",
+      "fallback": "wide-m32-interleaved-v1 and scalar remainder"
+    },
+    {
+      "id": "wide-m32-masked-v1",
+      "source": "wide.cpp"
+    }
+  ],
+  "contract": {
+    "digest_bits": 32,
+    "seed_bits": 32,
+    "seed_semantics": "unsigned seed shared across independent records",
+    "byte_order": "canonical LE32",
+    "domain": "raw bytes, fixed-length within batch, 0..INT_MAX; valid caller buffers",
+    "streaming": false,
+    "independent_equality_verification": true
+  },
+  "known_vectors": [
+    {
+      "input": "",
+      "seed": 0,
+      "digest": "00000000"
+    },
+    {
+      "input": "hello",
+      "seed": 0,
+      "digest": "47fa8b24"
+    },
+    {
+      "input": "",
+      "seed": 1,
+      "digest": "b7284e51"
+    }
+  ],
+  "qualification": {
+    "protocol_revision": "frozen foundations; same-ID equivalence not new semantics",
+    "tests": "test.cpp",
+    "external_independent_review": "NOT_RUN",
+    "full_statistical_campaign": "NOT_RUN"
+  },
+  "performance_evidence": "run.py fresh artifact directories; source/tree and binary SHA recorded",
+  "licensing_review": "NOT_RUN",
+  "owner_approval": "NOT_RUN"
+}

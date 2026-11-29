@@ -44,6 +44,8 @@ def main():
     if a.tests_only:return
     bench=exe("wide_bench");meta["binaries"]["wide_bench"]=sha(bench);save()
     capture([str(bench),a.profile],out/"fixed-bulk.csv",out/"fixed-bulk.stderr")
+    ops=exe("wide_ops");meta["binaries"]["wide_ops"]=sha(ops);save()
+    capture([str(ops)],out/"raw-operations.tsv",out/"raw-operations.stderr")
     seam=ROOT/"integrations/cybersand";fixtures=out/"fixtures";manifest=out/"bridge.json"
     subprocess.run([sys.executable,str(seam/"generate_workloads.py"),"--out",str(fixtures),"--side","16","--seed","42","--kind","coord","--kind","physical-cell","--pattern","blank","--pattern","dense"],check=True)
     subprocess.run([sys.executable,str(seam/"fixture_bridge.py"),"build","--contract",str(seam/"workloads-v1.json"),"--index",str(fixtures/"index.json"),"--root",str(fixtures),"--out",str(manifest)],check=True)
@@ -68,6 +70,6 @@ def main():
         w=csv.writer(f);w.writerow(["file","workload","algorithm","implementation","bits","length","stride","working_set_label","batch","trials","median_ns_per_key","mad_ns_per_key","median_GBps","min_GBps","max_GBps"])
         for k,rows in sorted(groups.items()):
             ns=[r[0] for r in rows];rates=[r[1] for r in rows];m=statistics.median(ns)
-            w.writerow([*k,len(rows),m,statistics.median(abs(x-m) for x in ns),statistics.median(rates),min(rates),max(rates)])
+            w.writerow([*k,len(rows),m,statistics.median(abs(x-m) for x in ns),*( [statistics.median(rates),min(rates),max(rates)] if int(k[5]) else ["","",""] )])
     meta["raw_sha256"]={f.name:sha(f) for f in sorted(out.glob("*.csv"))};save()
 if __name__=="__main__":main()

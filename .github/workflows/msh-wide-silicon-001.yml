@@ -69,3 +69,26 @@ jobs:
             wide-build/CMakeCache.txt
           if-no-files-found: warn
           retention-days: 90
+  canonical-parity:
+    if: always()
+    needs: laboratory
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wide-*
+          path: parity
+      - name: Require four successful evidence witnesses and exact equality
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib,re
+          p=pathlib.Path("parity")
+          files=list(p.rglob("equivalence.txt"))
+          assert len(files)==4,files
+          matches=[re.search(r"canonical (\d+);",f.read_text()) for f in files]
+          assert all(matches)
+          values={m.group(1) for m in matches}
+          assert len(values)==1,values
+          print("Canonical parity:", values.pop())
+          PY

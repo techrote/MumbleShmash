@@ -2,6 +2,7 @@
 #include "adapters.hpp"
 #include "MurmurHash3.h"
 #include <algorithm>
+#include <bit>
 #include <chrono>
 #include <fstream>
 #include <iostream>
@@ -19,7 +20,7 @@ static void measure(const byte* p,size_t n,size_t stride,size_t count,size_t b,c
  std::vector<size_t> order(methods.size());std::iota(order.begin(),order.end(),0);std::mt19937 rng(uint32_t(n^count^b));
  for(unsigned trial=0;trial<trials;++trial){std::shuffle(order.begin(),order.end(),rng);for(auto idx:order){
  const auto& m=methods[idx];if(m.baseline&&(!m.baseline->hash||(m.baseline->alignment>1&&(reinterpret_cast<uintptr_t>(p)%m.baseline->alignment||stride%m.baseline->alignment))))continue;
- if(m.original&&(reinterpret_cast<uintptr_t>(p)%16||stride%16))continue;
+ if(m.original&&(reinterpret_cast<uintptr_t>(p)%16||stride%16||std::endian::native!=std::endian::little))continue;
  auto work=[&](size_t rounds){uint64_t w=0;uint32_t out[16];
  for(size_t r=0;r<rounds;++r)for(size_t g=0;g<groups;++g){const byte* q=p+g*b*stride;
  if(m.original){for(size_t j=0;j<b;++j)MurmurHash3_x86_32(q+j*stride,int(n),0,out+j);}
@@ -52,6 +53,17 @@ int main(int argc,char** argv){
  for(size_t n:{0u,1u,2u,3u,4u,7u,8u,12u,15u,16u,24u,32u,64u,128u,256u,512u,4096u}){
  size_t stride=std::max(size_t(16),(n+15)&~size_t(15)),count=std::max(size_t(16),16384/stride);std::vector<uint64_t> storage((stride*count+31)/8);auto p=aligned(storage);
  for(size_t i=0;i<count*stride;++i)p[i]=byte(rng());for(size_t b:{1u,2u,4u,8u,16u})measure(p,n,stride,count,b,"fixed",trials,target,methods);}
+ // Offset 1: lane safe paths and unaligned-capable registry only.
+ for(size_t n:{3u,7u,15u,16u,31u,64u,4096u}){
+ size_t stride=std::max(size_t(16),(n+15)&~size_t(15)),count=std::max(size_t(16),16384/stride);
+ std::vector<uint64_t> storage((stride*count+39)/8);auto p=aligned(storage)+1;
+ for(size_t i=0;i<count*stride;++i)p[i]=byte(rng());
+ for(size_t b:{1u,8u,16u})measure(p,n,stride,count,b,"fixed-offset1",trials,target,methods);}
+ // Single large key: no claim that independent-record AVX2 accelerates this.
+ for(size_t n:{size_t(4096),size_t(65536),size_t(1)<<20,size_t(8)<<20,full?(size_t(128)<<20):(size_t(8)<<20)}){
+ std::vector<uint64_t> storage((n+31)/8);auto p=aligned(storage);
+ for(size_t i=0;i<n;++i)p[i]=byte(rng());measure(p,n,n,1,1,"whole-buffer",trials,target,methods);
+ if(!full&&n==(size_t(8)<<20))break;}
  for(size_t extent:{size_t(16)<<10,size_t(8)<<20,full?(size_t(128)<<20):(size_t(8)<<20)}){
  size_t n=4096,count=extent/n;std::vector<uint64_t> storage((extent+31)/8);auto p=aligned(storage);for(size_t i=0;i<extent;++i)p[i]=byte(rng());for(size_t b:{1u,8u,16u})measure(p,n,n,count,b,"bulk-working-set",trials,target,methods);if(!full&&extent==(size_t(8)<<20))break;}
 }
