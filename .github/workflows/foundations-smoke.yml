@@ -1,0 +1,63 @@
+name: Foundations integration smoke
+on:
+  pull_request:
+    paths:
+      - 'integrations/cybersand/**'
+      - 'docs/FOUNDATIONS-001-HANDOVER.md'
+      - '.github/workflows/foundations-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regenerate source-shaped fixture controls
+        run: python integrations/cybersand/generate_workloads.py --selftest
+      - name: Exercise valid and invalid bridge inputs
+        run: python integrations/cybersand/test_fixture_bridge.py
+      - name: Build and verify a pinned bridge manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir fixture-evidence
+          python integrations/cybersand/generate_workloads.py --out fixture-evidence/generated --side 16 --seed 42 --kind coord --kind physical-cell --pattern blank --pattern dense
+          python integrations/cybersand/fixture_bridge.py build --contract integrations/cybersand/workloads-v1.json --index fixture-evidence/generated/index.json --root fixture-evidence/generated --out fixture-evidence/bridge.json
+          python integrations/cybersand/fixture_bridge.py verify --manifest fixture-evidence/bridge.json --root fixture-evidence/generated
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundations-fixture-bridge
+          path: |
+            fixture-evidence/
+          if-no-files-found: warn
+          retention-days: 30
+  native-probe-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Acquire pinned CyberSand source read-only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/cybersand"
+          git -C "$RUNNER_TEMP/cybersand" remote add origin https://github.com/techrote/cybersand.git
+          git -C "$RUNNER_TEMP/cybersand" fetch --depth=1 origin 2e8d81dd9510657e537e52a6e9e493e9576bf89c
+          git -C "$RUNNER_TEMP/cybersand" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/cybersand" rev-parse HEAD)" = 2e8d81dd9510657e537e52a6e9e493e9576bf89c
+          test "$(git -C "$RUNNER_TEMP/cybersand" hash-object native/src/world.cpp)" = bfb31bea0bc5262a8e77ccbcddd4d2fd3a91047c
+      - name: Compile-only native archaeology probe against pinned headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          c++ -std=c++20 -Wall -Wextra -Wpedantic -I"$RUNNER_TEMP/cybersand/native/include" -fsyntax-only integrations/cybersand/native_hash_probe.cpp
