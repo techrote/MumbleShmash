@@ -10,14 +10,42 @@ function Gate([string]$Name,[string[]]$Arguments,[string]$Stdout){
     $receipt.gates[$Name]='NOT_RUN';Save-Receipt
     Write-Host "Running $Name"
     $err=Join-Path $outPath ($Name+'.stderr')
-    $proc=Start-Process -FilePath (Join-Path $root 'msh_physical.exe') -ArgumentList $Arguments -RedirectStandardOutput (Join-Path $outPath $Stdout) -RedirectStandardError $err -NoNewWindow -PassThru
-    try {$receipt.host[$Name+'_process_affinity_mask']=$proc.ProcessorAffinity.ToInt64().ToString('X');Save-Receipt} catch {$receipt.host[$Name+'_process_affinity_mask']='NOT_RUN'}
-    $last=''
-    while(-not $proc.WaitForExit(1000)){
-        if(Test-Path -LiteralPath $err){$line=Get-Content -LiteralPath $err -Tail 1 -ErrorAction SilentlyContinue;if($line -and $line -ne $last){Write-Host $line;$last=$line}}
+    # Retain a real .NET process handle; Start-Process -PassThru can lose ExitCode
+    # for a fast child under Windows PowerShell 5.1.
+    $info=[System.Diagnostics.ProcessStartInfo]::new()
+    $info.FileName=Join-Path $root 'msh_physical.exe'
+    $info.Arguments=$Arguments -join ' '
+    $info.WorkingDirectory=$root
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    $info.RedirectStandardOutput=$true
+    $info.RedirectStandardError=$true
+    $proc=[System.Diagnostics.Process]::new()
+    $proc.StartInfo=$info
+    $stdoutStream=[System.IO.FileStream]::new((Join-Path $outPath $Stdout),[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite,1,$true)
+    $stderrStream=[System.IO.FileStream]::new($err,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::ReadWrite,1,$true)
+    try {
+        if(-not $proc.Start()){throw "$Name could not start"}
+        $stdoutTask=$proc.StandardOutput.BaseStream.CopyToAsync($stdoutStream)
+        $stderrTask=$proc.StandardError.BaseStream.CopyToAsync($stderrStream)
+        try {$receipt.host[$Name+'_process_affinity_mask']=$proc.ProcessorAffinity.ToInt64().ToString('X');Save-Receipt} catch {$receipt.host[$Name+'_process_affinity_mask']='NOT_RUN'}
+        $last=''
+        while(-not $proc.WaitForExit(1000)){
+            $line=Get-Content -LiteralPath $err -Tail 1 -ErrorAction SilentlyContinue
+            if($line -and $line -ne $last){Write-Host $line;$last=$line}
+        }
+        $proc.WaitForExit()
+        $stdoutTask.GetAwaiter().GetResult()
+        $stderrTask.GetAwaiter().GetResult()
+        $rc=$proc.ExitCode
+        if($null -eq $rc){throw "$Name exit code unavailable"}
+    } finally {
+        $stdoutStream.Dispose()
+        $stderrStream.Dispose()
+        $proc.Dispose()
     }
-    $proc.WaitForExit()
-    if($proc.ExitCode -ne 0){$receipt.gates[$Name]='FAIL';Save-Receipt;Get-Content -LiteralPath $err -Tail 20;throw "$Name failed, exit $($proc.ExitCode)"}
+    $receipt.host[$Name+'_exit_code']=$rc
+    if($rc -ne 0){$receipt.gates[$Name]='FAIL';Save-Receipt;Get-Content -LiteralPath $err -Tail 20;throw "$Name failed, exit $rc"}
     $receipt.gates[$Name]='PASS';Save-Receipt
 }
 try {

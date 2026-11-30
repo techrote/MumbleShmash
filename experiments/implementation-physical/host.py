@@ -58,6 +58,9 @@ def main():
         result["compiler_path"]=str(compiler)
         result["configuration_sha256"]=sha(info)
         result["preregistration_sha256"]=sha(HERE/"PREREGISTRATION.json")
+        prereg_blob=subprocess.check_output(["git","show","HEAD:experiments/implementation-physical/PREREGISTRATION.json"],cwd=ROOT)
+        assert (HERE/"PREREGISTRATION.json").read_bytes().replace(b"\r\n",b"\n")==prereg_blob
+        result["preregistration_git_blob_sha256"]=hashlib.sha256(prereg_blob).hexdigest()
         result["xxhash"]="NOT_RUN"
         if a.deps:
             header=a.deps.resolve()/"xxhash/xxhash.h"
