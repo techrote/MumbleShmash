@@ -54,8 +54,8 @@ static void test(){
         require(a.hash==m.predecessor(),"coordinate parity");
     }
     Op move=setop(0,0,0);move.kind=Op::move;move.other_leaf=16;move.other=3;
-    require(m.run({move},Path::verified,0).hash==m.predecessor(),"cross chunk move");
-    move.kind=Op::swap;require(m.run({move},Path::verified,0).hash==m.predecessor(),"cross chunk swap");
+    auto moved=m.run({move},Path::verified,0);require(moved.hash==m.predecessor(),"cross chunk move");
+    move.kind=Op::swap;auto swapped=m.run({move},Path::verified,0);require(swapped.hash==m.predecessor(),"cross chunk swap");
     Model saved=m;
     for(int i=0;i<512;++i){
         int leaf=int(rng(seed)%64);int slot=int(rng(seed)%1024);U64 value=rng(seed);Op o=setop(leaf,slot,value);

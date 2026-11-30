@@ -1,0 +1,83 @@
+name: Spatial 002 isolated research
+on:
+  pull_request:
+    paths:
+      - 'experiments/spatial-002/**'
+      - '.github/workflows/msh-spatial-002.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux
+            exe: build-s2/msh_spatial_002
+          - os: windows-latest
+            label: windows
+            exe: build-s2/Release/msh_spatial_002.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build exact source
+        run: cmake -S experiments/spatial-002 -B build-s2 -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-s2 --config Release --parallel
+      - run: ctest --test-dir build-s2 -C Release --output-on-failure
+      - name: Hosted matched campaign
+        run: python experiments/spatial-002/run.py run --exe ${{ matrix.exe }} --build build-s2 --out evidence-s2 --profile hosted
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spatial002-${{ matrix.label }}
+          path: evidence-s2/
+          if-no-files-found: warn
+          retention-days: 90
+  sanitizer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - run: cmake -S experiments/spatial-002 -B build-san -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DMSH_S2_SANITIZE=ON
+      - run: cmake --build build-san --parallel
+      - run: ctest --test-dir build-san --output-on-failure
+      - name: Sanitized smoke
+        run: |
+          mkdir evidence-san
+          build-san/msh_spatial_002 --test > evidence-san/canonical.txt
+          build-san/msh_spatial_002 --bench smoke evidence-san/raw.csv evidence-san/policy.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spatial002-sanitizer
+          path: evidence-san/
+  parity:
+    needs: lab
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: spatial002-linux
+          path: linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: spatial002-windows
+          path: windows
+      - run: python3 experiments/spatial-002/run.py parity linux windows > transfer.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spatial002-parity-transfer
+          path: transfer.json

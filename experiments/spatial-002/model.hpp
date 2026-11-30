@@ -2,6 +2,7 @@
 // Standalone research. No engine identity or authority. Existing v1 Murmur wire.
 #include "../fixed-spatial/spatial.hpp"
 #include <atomic>
+#include <type_traits>
 #include <mutex>
 #include <optional>
 #include <thread>
@@ -213,6 +214,7 @@ public:
         check(side>=256&&side<=8192&&side%256==0,"unsupported side");
         chunks_.resize(std::size_t(n_)*n_);root_hashes_.resize(chunks_.size());dl_.reserve(std::size_t(leaf_count()));dc_.reserve(chunks_.size());
     }
+    void prepare_trial(){dl_.reserve(std::size_t(leaf_count()));dc_.reserve(chunks_.size());}
     int leaf_count()const{return int(chunks_.size())*16;}
     int side()const{return side_;}
     std::pair<std::int64_t,std::int64_t> position(int id,int slot)const{
@@ -306,6 +308,7 @@ public:
                 auto [x,y]=position(c*16+l,e.slot);w.set(x,y,e.payload);
             }
         }
+        for(int c=0;c<int(chunks_.size());++c)if(chunks_[c].present)for(int l=0;l<16;++l){auto [x,y]=position(c*16+l,0);require(std::ranges::equal(w.canonical_leaf(x,y),ref_leaf(c,l)),"predecessor canonical leaf");}
         Stats s;return w.full(s);
     }
     void test_omit_invalidation(){
@@ -328,7 +331,7 @@ public:
         Fence fence_;Model snapshot_;D128 root_{};
         Ticket(Fence f,Model m):fence_(std::move(f)),snapshot_(std::move(m)){}
     };
-    explicit Session(Model m):model_(std::move(m)){}
+    explicit Session(Model m):model_(std::move(m)){model_.prepare_trial();}
     Fence fence(){std::scoped_lock l(mutex_);return {owner_,revision_};}
     std::optional<Result> commit(const Fence& f,const std::vector<Op>& ops,Path p,double threshold,bool profile=false){
         std::scoped_lock l(mutex_);
