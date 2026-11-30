@@ -55,7 +55,7 @@ static D scalar(const Alg& a,const B* p,Z n){
 static std::vector<Alg> algorithms(){
  std::vector<Alg> a={{"murmur3-x86-128-original",128,original86},{"murmur3-x64-128-original",128,original64},{"murmur3-x86-128-portable",128,x86},{"murmur3-x64-128-portable",128,x64},{"msh-evo-cross64-v1",128,cross64},{"msh-evo-ring32-v1",128,ring32}};
  auto c=mshbench::registry(mshbench::cpu_features());mshbench::check_known_answers(c);
- for(auto& q:c)if(std::string_view(q.id)=="xxh3-128"||std::string_view(q.id)=="cybersand-fnv-style"||std::string_view(q.id)=="xxh3-64"||std::string_view(q.id)=="crc32c-sse42"){
+ for(auto& q:c)if(std::string_view(q.id)=="xxh3-128"||std::string_view(q.id)=="cybersand-fnv-style"||std::string_view(q.id)=="xxh3-64"||std::string_view(q.id)=="crc32c-sse42"||std::string_view(q.id)=="sha256-picosha2"){
   if(q.hash)a.push_back({q.id,q.bits,nullptr,q.hash});else std::cerr<<"UNAVAILABLE "<<q.id<<" "<<q.missing<<"\n";}
  for(auto p:paths)a.push_back({std::string("historical-x86-128-")+path_name(p),128,nullptr,nullptr,p,true});
  return a;
