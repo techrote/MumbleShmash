@@ -36,7 +36,7 @@ struct Leaf {std::vector<Entry2> entries;D128 hash{};bool dirty=false;};
 struct Chunk {std::array<Leaf,leaves> leaf;D128 hash{};bool present=false,awake=false,dirty=false;};
 struct Op {
     enum K {set,erase,thermal,move,swap,alloc,drop,awake,meta} kind=set;
-    int leaf=0,slot=0,other=1;
+    int leaf=0,slot=0,other=1,other_leaf=-1;
     Payload p{};Meta m{};
 };
 struct Metrics {
@@ -78,6 +78,7 @@ class Model {
     std::vector<int> dl_,dc_;
     std::size_t present_=0;
     Writer scratch_;
+    std::vector<D128> root_hashes_;
     static void check(bool yes,const char* why){require(yes,why);}
     std::int64_t cx(int c)const{return origin_/128+c/n_;}
     std::int64_t cy(int c)const{return origin_/128+c%n_;}
@@ -192,15 +193,15 @@ class Model {
     }
     void check_op(const Op& o)const{
         check(o.kind>=Op::set&&o.kind<=Op::meta,"unsupported op");
-        check(o.leaf>=0&&o.leaf<leaf_count()&&o.slot>=0&&o.slot<slots&&o.other>=0&&o.other<slots,"out of range");
+        check(o.leaf>=0&&o.leaf<leaf_count()&&o.slot>=0&&o.slot<slots&&o.other>=0&&o.other<slots&&o.other_leaf>=-1&&o.other_leaf<leaf_count(),"out of range");
     }
     void apply_one(const Op& o){
         switch(o.kind){
         case Op::set:write(o.leaf,o.slot,o.p);break;
         case Op::erase:write(o.leaf,o.slot,{});break;
         case Op::thermal:{auto p=get(o.leaf,o.slot).value_or(Payload{});p[6]^=0xff;p[7]^=0x80;write(o.leaf,o.slot,p);break;}
-        case Op::move:{if(o.slot!=o.other){auto p=get(o.leaf,o.slot);if(p){write(o.leaf,o.other,p);write(o.leaf,o.slot,{});}}break;}
-        case Op::swap:{auto a=get(o.leaf,o.slot),b=get(o.leaf,o.other);write(o.leaf,o.slot,b);write(o.leaf,o.other,a);break;}
+        case Op::move:{int d=o.other_leaf<0?o.leaf:o.other_leaf;if(o.slot!=o.other||d!=o.leaf){auto p=get(o.leaf,o.slot);if(p){write(d,o.other,p);write(o.leaf,o.slot,{});}}break;}
+        case Op::swap:{int d=o.other_leaf<0?o.leaf:o.other_leaf;auto a=get(o.leaf,o.slot),b=get(d,o.other);write(o.leaf,o.slot,b);write(d,o.other,a);break;}
         case Op::alloc:allocate(o.leaf/16);break;
         case Op::drop:drop(o.leaf/16);break;
         case Op::awake:allocate(o.leaf/16);if(chunks_[o.leaf/16].awake!=bool(o.slot)){chunks_[o.leaf/16].awake=bool(o.slot);mark_parent(o.leaf/16);}break;
@@ -210,7 +211,7 @@ class Model {
 public:
     explicit Model(int side):side_(side),n_(side/128),origin_(-side/2){
         check(side>=256&&side<=8192&&side%256==0,"unsupported side");
-        chunks_.resize(std::size_t(n_)*n_);dl_.reserve(std::size_t(leaf_count()));dc_.reserve(chunks_.size());
+        chunks_.resize(std::size_t(n_)*n_);root_hashes_.resize(chunks_.size());dl_.reserve(std::size_t(leaf_count()));dc_.reserve(chunks_.size());
     }
     int leaf_count()const{return int(chunks_.size())*16;}
     int side()const{return side_;}
@@ -260,15 +261,14 @@ public:
         if(full){
             for(int c=0;c<int(chunks_.size());++c)if(chunks_[c].present){
                 for(int l=0;l<16;++l)chunks_[c].leaf[l].hash=hash_leaf(c,l,m);
-                chunks_[c].hash=hash_chunk(c,m);
+                root_hashes_[c]=chunks_[c].hash=hash_chunk(c,m);
             }
         }else{
             for(int id:dl_)if(chunks_[id/16].present)chunks_[id/16].leaf[id%16].hash=hash_leaf(id/16,id%16,m);
-            for(int c:dc_)if(chunks_[c].present)chunks_[c].hash=hash_chunk(c,m);
+            for(int c:dc_)if(chunks_[c].present)root_hashes_[c]=chunks_[c].hash=hash_chunk(c,m);
         }
         auto t=m.profile?PhaseClock::now():PhaseClock::time_point{};
-        std::vector<D128> h(chunks_.size());for(std::size_t c=0;c<h.size();++c)if(chunks_[c].present)h[c]=chunks_[c].hash;
-        auto v=root_wire(scratch_,h);auto d=murmur(v);m.bytes+=v.size();
+        auto v=root_wire(scratch_,root_hashes_);auto d=murmur(v);m.bytes+=v.size();
         clear_dirty();if(m.profile)m.global+=phase_ns(t);return d;
     }
     bool exact(const Model& b)const{
@@ -288,12 +288,12 @@ public:
         if(p==Path::old)r.hash=reference(false,r.met);
         else r.hash=rebuild(r.full,r.met);
         if(p==Path::verified){Metrics q;check(r.hash==reference(true,q),"oracle mismatch");r.met.bytes+=q.bytes;r.met.records+=q.records;r.met.leaves_hashed+=q.leaves_hashed;r.met.parents_hashed+=q.parents_hashed;}
-        account(r);return r;
+        r.bytes=r.met.bytes;return r;
     }
     void account(Result& r)const{
         r.journal=(dl_.capacity()+dc_.capacity())*sizeof(int);
         r.scratch=scratch_.data.capacity();
-        r.retained=sizeof(Model)+chunks_.capacity()*sizeof(Chunk)+r.journal+r.scratch;
+        r.retained=sizeof(Model)+chunks_.capacity()*sizeof(Chunk)+root_hashes_.capacity()*sizeof(D128)+r.journal+r.scratch;
         for(auto& ch:chunks_)for(auto& l:ch.leaf){r.entries+=l.entries.size();r.retained+=l.entries.capacity()*sizeof(Entry2);}
         r.bytes=r.met.bytes;
     }
@@ -314,6 +314,7 @@ public:
         throw std::runtime_error("fault injection needs a record");
     }
 };
+inline bool exact_filter128(D128 a,D128 b,const Model& x,const Model& y){return a==b&&x.exact(y);}
 class Session{
     std::mutex mutex_;
     Model model_;
@@ -343,9 +344,10 @@ public:
         std::scoped_lock l(mutex_);
         if(!healthy_||t.fence_.owner!=owner_||t.fence_.revision!=revision_)return false;
         // Even a forced digest collision cannot establish exact equality.
-        if(!model_.exact(t.snapshot_))return false;
-        Metrics q;return t.root_==model_.reference(true,q);
+        Metrics q;return exact_filter128(t.root_,model_.reference(true,q),t.snapshot_,model_);
     }
+    bool cancel(const Fence& f){std::scoped_lock l(mutex_);if(!healthy_||f.owner!=owner_||f.revision!=revision_)return false;advance();return true;}
+    void account(Result& r){std::scoped_lock l(mutex_);model_.account(r);}
     void replace(Model m){
         std::scoped_lock l(mutex_);
         auto nextOwner=std::make_shared<const int>(0);m.invalidate();

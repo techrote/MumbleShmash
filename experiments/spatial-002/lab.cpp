@@ -1,5 +1,7 @@
 #include "model.hpp"
 #include <fstream>
+#include <cstdlib>
+#include <iterator>
 #include <iomanip>
 #include <sstream>
 #include <string>
@@ -51,9 +53,12 @@ static void test(){
         auto a=m.run({setop(id,slot,rng(seed))},Path::verified,0);
         require(a.hash==m.predecessor(),"coordinate parity");
     }
+    Op move=setop(0,0,0);move.kind=Op::move;move.other_leaf=16;move.other=3;
+    require(m.run({move},Path::verified,0).hash==m.predecessor(),"cross chunk move");
+    move.kind=Op::swap;require(m.run({move},Path::verified,0).hash==m.predecessor(),"cross chunk swap");
     Model saved=m;
     for(int i=0;i<512;++i){
-        Op o=setop(int(rng(seed)%64),int(rng(seed)%1024),rng(seed));
+        int leaf=int(rng(seed)%64);int slot=int(rng(seed)%1024);U64 value=rng(seed);Op o=setop(leaf,slot,value);
         o.kind=Op::K(rng(seed)%9);o.other=int(rng(seed)%1024);
         o.m={rng(seed),rng(seed),rng(seed),bool(rng(seed)&1)};
         auto a=m.run({o,o},Path::verified,0);
@@ -67,7 +72,7 @@ static void test(){
     Metrics q;require(faulty.hash!=broken.reference(true,q),"omission not detected");
     require(!broken.exact(saved),"forced collision exact equality false accept");
     // Forced matching digest: equality must still reject unequal logical state.
-    const auto forced=initial.hash;require(forced==forced&&!broken.exact(saved),"forced collision");
+    const auto forced=initial.hash;require(!exact_filter128(forced,forced,broken,saved),"forced collision");
     Session s(saved);auto t=s.capture();require(s.complete(t),"valid ticket");
     auto old=s.fence();auto before=s.snapshot();
     Op invalid=setop(64,0,0);
@@ -77,9 +82,9 @@ static void test(){
     require(!s.complete(t)&&!s.commit(old,{},Path::inc,0),"stale fence");
     auto fresh=s.capture();require(s.complete(fresh),"fresh completion");
     s.replace(saved);require(!s.complete(fresh),"rollback ABA");
-    auto cancelled=s.fence(); // cancel by abandoning the pending operation
-    require(s.snapshot().exact(saved),"cancel left state");
-    s.replace(saved);require(!s.commit(cancelled,{},Path::inc,0),"replacement fence");
+    auto cancelled=s.fence();auto cancelledTicket=s.capture();require(s.cancel(cancelled),"cancel");
+    require(s.snapshot().exact(saved)&&!s.complete(cancelledTicket)&&!s.commit(cancelled,{},Path::inc,0),"cancel left state or accepted stale work");
+    auto replaced=s.fence();s.replace(saved);require(!s.commit(replaced,{},Path::inc,0),"replacement fence");
     // Deterministic real synchronization: two writers at same version, one wins.
     auto f=s.fence();std::barrier gate(3);std::atomic<int> count{0};
     auto writer=[&](U64 x){gate.arrive_and_wait();if(s.commit(f,{setop(0,0,x)},Path::verified,0))++count;};
@@ -150,14 +155,14 @@ static Trace trace(const Model& m,int per_mille,int shape,U64 seed){
         if(o.kind!=Op::thermal&&o.kind!=Op::set)t.ops.push_back(setop(ids[i],1023,rng(seed)));
     }
     if(k){Op o;o.kind=Op::meta;o.m={rng(seed),rng(seed),rng(seed),true};t.ops.push_back(o);}
-    for(auto& o:t.ops){desc.le(std::uint32_t(o.kind));desc.le(std::uint32_t(o.leaf));desc.le(std::uint32_t(o.slot));desc.le(std::uint32_t(o.other));desc.raw(o.p);desc.le(o.m.epoch);desc.le(o.m.policy);desc.le(o.m.event);desc.le(B(o.m.settled));}
+    for(auto& o:t.ops){desc.le(std::uint32_t(o.kind));desc.le(std::uint32_t(o.leaf));desc.le(std::uint32_t(o.slot));desc.le(std::uint32_t(o.other));desc.le(std::uint32_t(o.other_leaf));desc.raw(o.p);desc.le(o.m.epoch);desc.le(o.m.policy);desc.le(o.m.event);desc.le(B(o.m.settled));}
     t.id=murmur(desc.view())[0];return t;
 }
 struct Timing{Result r;double ms;};
 static Timing trial(const Model& start,const Trace& t,Path path,double thresh,bool profile=false){
     Session s(start);auto f=s.fence();auto t0=Clock::now();
     auto r=s.commit(f,t.ops,path,thresh,profile);
-    auto t1=Clock::now();require(r.has_value(),"trial commit failed");
+    auto t1=Clock::now();require(r.has_value(),"trial commit failed");s.account(*r);
     return {*r,std::chrono::duration<double,std::milli>(t1-t0).count()};
 }
 static void row(std::ostream& out,const char* cohort,int side,int occ,int per,int shape,int rep,U64 seed,
@@ -211,8 +216,8 @@ static void bench(const char* profile,const char* outFile,const char* policyFile
                 Session s(m);auto modified=s.commit(s.fence(),{setop(0,0,seed+1)},Path::inc,0);
                 require(modified.has_value(),"restore setup");
                 auto a=Clock::now();s.replace(m);auto r=s.commit(s.fence(),{},Path::inc,0);
-                require(r&&r->hash==cold.r.hash,"restore");
-                row(out,"restore",side,occ,0,0,rep,seed,{},"restore_inc",0,{*r,std::chrono::duration<double,std::milli>(Clock::now()-a).count()});
+                auto end=Clock::now();require(r&&r->hash==cold.r.hash,"restore");s.account(*r);
+                row(out,"restore",side,occ,0,0,rep,seed,{},"restore_inc",0,{*r,std::chrono::duration<double,std::milli>(end-a).count()});
             }
             for(int per:ratios)for(int shape=0;shape<3;++shape){
                 auto t=trace(m,per,shape,seed+U64(per)*13+shape);
