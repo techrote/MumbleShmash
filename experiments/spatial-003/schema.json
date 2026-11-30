@@ -1,0 +1,68 @@
+{
+  "id": "msh-cs-physical-v2-synthetic-capture-v1",
+  "classification": "SYNTHETIC_ONLY",
+  "native_admission": false,
+  "engine_commit": "87fe0b7aa5d79bf5ed9c74c05d07816faf578bf1",
+  "engine_tree": "ccc9e4e6508948ca52d28d409bf61fd58b17a127",
+  "physical_version": 2,
+  "projection": null,
+  "byte_order": "little",
+  "fnv": {
+    "offset": "1469598103934665603",
+    "prime": "1099511628211"
+  },
+  "bounds": {
+    "trace_bytes": 16777216,
+    "stream_bytes": 4194304,
+    "checkpoints": 32,
+    "chunks": 64,
+    "cells_per_checkpoint": 65536,
+    "events": 8192,
+    "chunk_size": 128,
+    "activity_block_size": 32
+  },
+  "quantity": {
+    "schema": 1,
+    "kinds": 6,
+    "pair_rules": 56,
+    "pair_events": 56,
+    "kernel_rules": 19,
+    "material_cells": 256,
+    "prepared_material_cells": 256
+  },
+  "excluded": [
+    "pressure",
+    "wave",
+    "IN",
+    "signed_vertical",
+    "ballistic",
+    "effective_audition",
+    "external_body",
+    "external_actor",
+    "projection",
+    "unknown_extension",
+    "clipped_halo",
+    "pending_explosions",
+    "occupied_masks",
+    "configured_transport",
+    "unverified_native_policy"
+  ],
+  "fence": {
+    "owner": "new identity on replacement",
+    "generation": "monotonic on replacement",
+    "transaction": "monotonic trace",
+    "sequence": "contiguous",
+    "complete": true,
+    "outcomes": [
+      "commit",
+      "refuse",
+      "abort",
+      "rollback",
+      "replace"
+    ],
+    "comparison": "full structured state, raw bytes, FNV, per-byte witness and SHA256"
+  },
+  "native_capture": "NOT_RUN",
+  "native_mutation_proof": "NOT_RUN",
+  "native_owner_evaluator": "HOLD"
+}
