@@ -20,7 +20,11 @@ def main():
     meta={"source":git("rev-parse","HEAD"),"tree":git("rev-parse","HEAD^{tree}"),"binary_sha256":sha(exe),"disposition":"HOLD","family":9216,"alpha":.01,"n":4096,"training_seed":"0x128002","holdout_seed":"0x928002","external":"separate campaign","results":[]}
     def save():(out/"quality.json").write_text(json.dumps(meta,indent=2)+"\n")
     save()
-    records=[(s,rng.randbytes(n)) for s in (*SEEDS,0x80000000) for n in (*range(258),512,1024,4096)]
+    def training_key(n):
+        k=bytearray(rng.randbytes(n))
+        if n>=2:k[1]=0x27
+        return bytes(k)
+    records=[(s,training_key(n)) for s in (*SEEDS,0x80000000) for n in (*range(258),512,1024,4096)]
     records += [(s,k) for s in SEEDS for n in range(66) for k in (bytes(n),bytes([255])*n)]
     rows=execute(exe,records);raw(out,"safety",records,rows)
     for (s,k),r in zip(records,rows):
