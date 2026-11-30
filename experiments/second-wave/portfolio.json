@@ -1,0 +1,1018 @@
+{
+  "schema": "msh-second-wave-portfolio-v1",
+  "authority": "Draft/HOLD; no production admission",
+  "base": {
+    "schema": "msh-research-portfolio-v1",
+    "authority": "research-only Draft/HOLD; no production admission",
+    "foundation": {
+      "application": "d5d585e963daf32229b9daff4a6e30fe18b9f994",
+      "tree": "b5ff5f8747e88758963c7848255c30d734047d10",
+      "documentation": "d7dec419b6a821dd11d4e257a5dbfa2361ec17d4"
+    },
+    "lanes": [
+      {
+        "root": "experiments/wide-silicon",
+        "head": "b07bc1fb0b721a76efedfe77f3b628650de3db37",
+        "tree": "643e1d554ac2716dfd15c80c0f827bb47a44afd0",
+        "subtree": "a952618e2a24157b1185a4ca62ca1b5a57bf77d4",
+        "registry": "registration.json",
+        "run": 46315983977,
+        "ids": {
+          "wide-m32-serial-v1": "implementation research",
+          "wide-m32-interleaved-v1": "implementation research",
+          "wide-m32-avx2x8-v1": "HOLD for additional evidence",
+          "wide-m32-masked-v1": "exploratory control",
+          "wide-m32-avx2x8-direct-v1": "implementation research"
+        },
+        "digest": "murmur3-x86-32"
+      },
+      {
+        "root": "experiments/classic-lite",
+        "head": "fa0684d30d6a9b451a0f4c7e66ef243418e7e0b6",
+        "tree": "a245fec9fba19123a20b8ad19e9fcd7a86006cd7",
+        "subtree": "c1d6d1fbf0c510504849d5222069ab498c6ef12d",
+        "registry": "registry.json",
+        "run": 46315906748,
+        "ids": {
+          "msh-classic-independent128-v1": "rejected current version",
+          "msh-classic-stripe32-v1": "rejected current version",
+          "msh-classic-single64-v1": "exploratory control",
+          "msh-lite-xor64-v1": "rejected current version"
+        }
+      },
+      {
+        "root": "experiments/fixed-spatial",
+        "head": "4de056b11ea29be2ea23845d08a8bd6474deb810",
+        "tree": "1c7e4ffb33818c349a6a0edbb72c6aeefe565e4d",
+        "subtree": "f6491b79ba798821d9b4db69f9d90b14fa86c5ee",
+        "registry": "candidates.json",
+        "run": 46316283360,
+        "ids": {
+          "msh-fixed64-state-cell-v1": "rejected current version",
+          "msh-fixed64-coord-v1": "rejected current version",
+          "msh-fixed64-content-cell-v1": "rejected current version",
+          "msh-fixed64-physical-cell-v1": "rejected current version",
+          "msh-fixed64-inertial-cell-v1": "rejected current version",
+          "msh-fixed64-proposal40-v1": "rejected current version",
+          "msh-spatial-murmur128-v1": "architectural research",
+          "msh-spatial-xxh128-v1": "architectural research"
+        }
+      }
+    ],
+    "next_roots": [
+      "experiments/evolution-128",
+      "experiments/spatial-002"
+    ],
+    "fixture_provenance": "synthetic-source-shaped; real_stream_capture=false"
+  },
+  "merge_checkpoint": {
+    "application": "a805acc654ca37ea24b1b0ad7d6337d8bfa2be74",
+    "tree": "1a87fe3dc4e9f172e1735266fca47f9080a33240"
+  },
+  "source_subtrees": {
+    "experiments/wide-silicon": "a952618e2a24157b1185a4ca62ca1b5a57bf77d4",
+    "experiments/classic-lite": "c1d6d1fbf0c510504849d5222069ab498c6ef12d",
+    "experiments/fixed-spatial": "f6491b79ba798821d9b4db69f9d90b14fa86c5ee",
+    "experiments/spatial-002": "2e6785a1c079a8877fd21723ee8bb39e9c76c301",
+    "experiments/evolution-128": "f6642454bcc3aebdfa6909d265dbfcf56b440142",
+    "upstream/murmur3": "35f7a00fdb6c921c30d902e4fc297413913722d9"
+  },
+  "entries": [
+    {
+      "id": "wide-m32-serial-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned seed shared across independent records",
+        "byte_order": "canonical LE32",
+        "domain": "raw bytes, fixed-length within batch, 0..INT_MAX; valid caller buffers",
+        "streaming": false,
+        "independent_equality_verification": true,
+        "id": "wide-m32-serial-v1",
+        "source": "wide.cpp",
+        "description": "memcpy exact 4-byte LE load on LE host; explicit byte assembly on other hosts",
+        "digest": "murmur3-x86-32",
+        "compatible": true
+      },
+      "evidence": "First-generation handover and run 46315983977",
+      "negative": "implementation research",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/wide-silicon/registration.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "wide-m32-interleaved-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned seed shared across independent records",
+        "byte_order": "canonical LE32",
+        "domain": "raw bytes, fixed-length within batch, 0..INT_MAX; valid caller buffers",
+        "streaming": false,
+        "independent_equality_verification": true,
+        "id": "wide-m32-interleaved-v1",
+        "source": "wide.cpp",
+        "digest": "murmur3-x86-32",
+        "compatible": true
+      },
+      "evidence": "First-generation handover and run 46315983977",
+      "negative": "implementation research",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/wide-silicon/registration.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "wide-m32-avx2x8-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned seed shared across independent records",
+        "byte_order": "canonical LE32",
+        "domain": "raw bytes, fixed-length within batch, 0..INT_MAX; valid caller buffers",
+        "streaming": false,
+        "independent_equality_verification": true,
+        "id": "wide-m32-avx2x8-v1",
+        "source": "avx2.cpp",
+        "requires": "CPUID XSAVE+OSXSAVE+AVX, XCR0[2:1], leaf7 AVX2",
+        "fallback": "wide-m32-interleaved-v1 and scalar remainder",
+        "digest": "murmur3-x86-32",
+        "compatible": true
+      },
+      "evidence": "First-generation handover and run 46315983977",
+      "negative": "HOLD for additional evidence",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/wide-silicon/registration.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "wide-m32-masked-v1",
+      "status": "exploratory",
+      "kind": "implementation",
+      "contract": {
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned seed shared across independent records",
+        "byte_order": "canonical LE32",
+        "domain": "raw bytes, fixed-length within batch, 0..INT_MAX; valid caller buffers",
+        "streaming": false,
+        "independent_equality_verification": true,
+        "id": "wide-m32-masked-v1",
+        "source": "wide.cpp",
+        "digest": "murmur3-x86-32",
+        "compatible": true
+      },
+      "evidence": "First-generation handover and run 46315983977",
+      "negative": "exploratory control",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/wide-silicon/registration.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "wide-m32-avx2x8-direct-v1",
+      "status": "physical_qualification_candidate",
+      "kind": "implementation",
+      "contract": {
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned seed shared across independent records",
+        "byte_order": "canonical LE32",
+        "domain": "raw bytes, fixed-length within batch, 0..INT_MAX; valid caller buffers",
+        "streaming": false,
+        "independent_equality_verification": true,
+        "id": "wide-m32-avx2x8-direct-v1",
+        "source": "avx2.cpp",
+        "requires": "same guard as staged AVX2",
+        "fallback": "interleaved and scalar remainder",
+        "description": "memcpy-safe exact 4-byte loads packed explicitly; same digest",
+        "digest": "murmur3-x86-32",
+        "compatible": true
+      },
+      "evidence": "First-generation handover and run 46315983977",
+      "negative": "No single-buffer or dependent-latency gain; requires equal-length independent groups",
+      "next": "Owner physical evaluation",
+      "source": "experiments/wide-silicon/registration.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-classic-independent128-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "exploratory-general-purpose",
+        "digest_bits": 128,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "non-adversarial research byte strings",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": null,
+        "spatial_state_contract": null
+      },
+      "evidence": "First-generation handover and run 46315906748",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/classic-lite/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-classic-stripe32-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "exploratory-general-purpose",
+        "digest_bits": 32,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "non-adversarial research byte strings",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": null,
+        "spatial_state_contract": null
+      },
+      "evidence": "First-generation handover and run 46315906748",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/classic-lite/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-classic-single64-v1",
+      "status": "exploratory",
+      "kind": "algorithm",
+      "contract": {
+        "category": "exploratory-general-purpose",
+        "digest_bits": 64,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "non-adversarial research byte strings",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": null,
+        "spatial_state_contract": null
+      },
+      "evidence": "First-generation handover and run 46315906748",
+      "negative": "exploratory control",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/classic-lite/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-lite-xor64-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "speculative-filter-negative-control",
+        "digest_bits": 64,
+        "seed_bits": 32,
+        "seed_semantics": "unsigned 32-bit seed initializes state(s); not a secret",
+        "byte_order": "LE",
+        "canonical_encoding": "opaque bytes, domain encoding caller-owned",
+        "domain": "only verified canonical equality; not authoritative",
+        "supported_lengths": "0..SIZE_MAX valid readable buffer; null only when length zero; 32-bit length fold modulo 2^32",
+        "unsupported_behavior": "invalid pointer/length outside contract",
+        "streaming": false,
+        "independent_equality_verification": "memcmp of full canonical bytes and length after fingerprint match",
+        "spatial_state_contract": null
+      },
+      "evidence": "First-generation handover and run 46315906748",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/classic-lite/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-fixed64-state-cell-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "fixed-domain",
+        "digest_bits": 64,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "unsupported_behavior": "reject",
+        "streaming": false,
+        "independent_equality_verification": "required for any reuse",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "state-cell",
+        "supported_lengths": [
+          8
+        ]
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-fixed64-coord-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "fixed-domain",
+        "digest_bits": 64,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "unsupported_behavior": "reject",
+        "streaming": false,
+        "independent_equality_verification": "required for any reuse",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "coord",
+        "supported_lengths": [
+          16
+        ]
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-fixed64-content-cell-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "fixed-domain",
+        "digest_bits": 64,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "unsupported_behavior": "reject",
+        "streaming": false,
+        "independent_equality_verification": "required for any reuse",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "content-cell",
+        "supported_lengths": [
+          23
+        ]
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-fixed64-physical-cell-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "fixed-domain",
+        "digest_bits": 64,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "unsupported_behavior": "reject",
+        "streaming": false,
+        "independent_equality_verification": "required for any reuse",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "physical-cell",
+        "supported_lengths": [
+          32
+        ]
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-fixed64-inertial-cell-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "fixed-domain",
+        "digest_bits": 64,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "unsupported_behavior": "reject",
+        "streaming": false,
+        "independent_equality_verification": "required for any reuse",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "inertial-cell",
+        "supported_lengths": [
+          38
+        ]
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-fixed64-proposal40-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "category": "fixed-domain",
+        "digest_bits": 64,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "unsupported_behavior": "reject",
+        "streaming": false,
+        "independent_equality_verification": "required for any reuse",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "proposal40",
+        "supported_lengths": [
+          40
+        ]
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "Rejected current design; structural/competitive negative evidence retained",
+      "next": "Retain evidence/control; no promotion",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-spatial-murmur128-v1",
+      "status": "research_candidate",
+      "kind": "structure",
+      "contract": {
+        "category": "spatial",
+        "digest_bits": 128,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "bounded synthetic square spatial model",
+        "supported_lengths": "variable node lengths; specified by count/role",
+        "unsupported_behavior": "reject unsupported geometry/mixer",
+        "streaming": false,
+        "independent_equality_verification": "required for reuse; no authoritative reuse",
+        "spatial_state_contract": "SCHEMA.md"
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "architectural research",
+      "next": "Isolated architecture only",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-spatial-xxh128-v1",
+      "status": "research_candidate",
+      "kind": "structure",
+      "contract": {
+        "category": "spatial",
+        "digest_bits": 128,
+        "seed_bits": 0,
+        "seed_semantics": "zero only",
+        "byte_order": "little-endian",
+        "canonical_encoding": "SCHEMA.md",
+        "domain": "bounded synthetic square spatial model",
+        "supported_lengths": "variable node lengths; specified by count/role",
+        "unsupported_behavior": "reject unsupported geometry/mixer",
+        "streaming": false,
+        "independent_equality_verification": "required for reuse; no authoritative reuse",
+        "spatial_state_contract": "SCHEMA.md"
+      },
+      "evidence": "First-generation handover and run 46316283360",
+      "negative": "architectural research",
+      "next": "Isolated architecture only",
+      "source": "experiments/fixed-spatial/candidates.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-evo-cross64-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "id": "msh-evo-cross64-v1",
+        "width": 128,
+        "domain": "one-shot byte sequence; fixed initialization constants; caller canonical domain prefix",
+        "seed": "u32",
+        "length": "u64",
+        "status": "HOLD",
+        "compatible": false
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Constructive fixed-field conditional projection loss, three witnesses; speed objective missed; extended suite TIMEOUT",
+      "next": "Retain rejected ID; never repair in place",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-evo-ring32-v1",
+      "status": "rejected",
+      "kind": "algorithm",
+      "contract": {
+        "id": "msh-evo-ring32-v1",
+        "width": 128,
+        "domain": "one-shot byte sequence; fixed initialization constants; caller canonical domain prefix",
+        "seed": "u32",
+        "length": "u64",
+        "status": "HOLD",
+        "compatible": false
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Constructive fixed-field conditional projection loss, three witnesses; speed objective missed; extended suite TIMEOUT",
+      "next": "Retain rejected ID; never repair in place",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "evo-x86-128-portable-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "id": "evo-x86-128-portable-v1",
+        "digest": "murmur3-x86-128",
+        "width": 128,
+        "seed": "u32",
+        "length": "0..INT_MAX",
+        "status": "HOLD",
+        "compatible": true,
+        "domain": "independent equal-length records; portable scalar fallback; AVX2 OS-gated for ISA paths"
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Neutral/negative compared with direct8",
+      "next": "Matched control only",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "evo-x86-128-interleave4-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "id": "evo-x86-128-interleave4-v1",
+        "digest": "murmur3-x86-128",
+        "width": 128,
+        "seed": "u32",
+        "length": "0..INT_MAX",
+        "status": "HOLD",
+        "compatible": true,
+        "domain": "independent equal-length records; portable scalar fallback; AVX2 OS-gated for ISA paths"
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Neutral/negative compared with direct8",
+      "next": "Matched control only",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "evo-x86-128-interleave8-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "id": "evo-x86-128-interleave8-v1",
+        "digest": "murmur3-x86-128",
+        "width": 128,
+        "seed": "u32",
+        "length": "0..INT_MAX",
+        "status": "HOLD",
+        "compatible": true,
+        "domain": "independent equal-length records; portable scalar fallback; AVX2 OS-gated for ISA paths"
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Neutral/negative compared with direct8",
+      "next": "Matched control only",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "evo-x86-128-avx2-staged8-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "id": "evo-x86-128-avx2-staged8-v1",
+        "digest": "murmur3-x86-128",
+        "width": 128,
+        "seed": "u32",
+        "length": "0..INT_MAX",
+        "status": "HOLD",
+        "compatible": true,
+        "domain": "independent equal-length records; portable scalar fallback; AVX2 OS-gated for ISA paths"
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Neutral/negative compared with direct8",
+      "next": "Matched control only",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "evo-x86-128-avx2-direct8-v1",
+      "status": "physical_qualification_candidate",
+      "kind": "implementation",
+      "contract": {
+        "id": "evo-x86-128-avx2-direct8-v1",
+        "digest": "murmur3-x86-128",
+        "width": 128,
+        "seed": "u32",
+        "length": "0..INT_MAX",
+        "status": "HOLD",
+        "compatible": true,
+        "domain": "independent equal-length records; portable scalar fallback; AVX2 OS-gated for ISA paths"
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Mixed groups of four 0.795x/0.636x; no single-buffer claim",
+      "next": "Owner physical evaluation",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "evo-x86-128-masked8-v1",
+      "status": "retained_control",
+      "kind": "implementation",
+      "contract": {
+        "id": "evo-x86-128-masked8-v1",
+        "digest": "murmur3-x86-128",
+        "width": 128,
+        "seed": "u32",
+        "length": "0..INT_MAX",
+        "status": "HOLD",
+        "compatible": true,
+        "domain": "independent equal-length records; portable scalar fallback; AVX2 OS-gated for ISA paths"
+      },
+      "evidence": "Exact-head run 46328098138; definitive PR #17 handover",
+      "negative": "Neutral/negative compared with direct8",
+      "next": "Matched control only",
+      "source": "experiments/evolution-128/registry.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-spatial-002-pack-journal-v1",
+      "status": "retained_control",
+      "kind": "structure",
+      "contract": {
+        "digest": "msh-spatial-murmur128-v1",
+        "width": 128,
+        "seed": 0,
+        "domain": "synthetic coordinate-bound ordered hierarchy; x64-128",
+        "compatible": "predecessor synthetic root only, not physical FNV",
+        "fallback": "full recomputation; portable"
+      },
+      "evidence": "SPATIAL-002 exact initial and replicated campaigns",
+      "negative": "Initial five-arm campaign; selector failed",
+      "next": "Preserve initial evidence",
+      "source": "experiments/spatial-002/TRACE-CONTRACT-v2.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "msh-spatial-002-pack-journal-v2",
+      "status": "research_candidate",
+      "kind": "structure",
+      "contract": {
+        "digest": "msh-spatial-murmur128-v1",
+        "width": 128,
+        "seed": 0,
+        "domain": "synthetic coordinate-bound ordered hierarchy; x64-128",
+        "compatible": "predecessor synthetic root only, not physical FNV",
+        "fallback": "full recomputation; portable"
+      },
+      "evidence": "SPATIAL-002 exact initial and replicated campaigns",
+      "negative": "Dense regressions; oracle-on slower; synthetic only",
+      "next": "Native capture foundations, separate authority",
+      "source": "experiments/spatial-002/TRACE-CONTRACT-v2.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "spatial002-packed-full",
+      "status": "research_candidate",
+      "kind": "encoding",
+      "contract": {
+        "digest": "msh-spatial-murmur128-v1",
+        "width": 128,
+        "seed": 0,
+        "domain": "synthetic coordinate-bound ordered hierarchy; x64-128",
+        "compatible": "predecessor synthetic root only, not physical FNV",
+        "fallback": "full recomputation; portable"
+      },
+      "evidence": "SPATIAL-002 exact initial and replicated campaigns",
+      "negative": "Not native physical stream; no engine speedup",
+      "next": "Physical encoding measurement and isolated encoding research",
+      "source": "experiments/spatial-002/TRACE-CONTRACT-v2.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "spatial002-journal-incremental",
+      "status": "research_candidate",
+      "kind": "structure",
+      "contract": {
+        "digest": "msh-spatial-murmur128-v1",
+        "width": 128,
+        "seed": 0,
+        "domain": "synthetic coordinate-bound ordered hierarchy; x64-128",
+        "compatible": "predecessor synthetic root only, not physical FNV",
+        "fallback": "full recomputation; portable"
+      },
+      "evidence": "SPATIAL-002 exact initial and replicated campaigns",
+      "negative": "Complete authoritative invalidation missing",
+      "next": "Capture/replay foundations",
+      "source": "experiments/spatial-002/TRACE-CONTRACT-v2.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "spatial002-adaptive-density",
+      "status": "rejected",
+      "kind": "policy",
+      "contract": {
+        "digest": "msh-spatial-murmur128-v1",
+        "width": 128,
+        "seed": 0,
+        "domain": "synthetic coordinate-bound ordered hierarchy; x64-128",
+        "compatible": "predecessor synthetic root only, not physical FNV",
+        "fallback": "full recomputation; portable"
+      },
+      "evidence": "SPATIAL-002 exact initial and replicated campaigns",
+      "negative": "Threshold 1.01 in every occupancy, both campaigns and OSes",
+      "next": "Retain negative, do not retune holdout",
+      "source": "experiments/spatial-002/TRACE-CONTRACT-v2.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "spatial002-complete-invalidation-fallback",
+      "status": "retained_control",
+      "kind": "policy",
+      "contract": {
+        "digest": "msh-spatial-murmur128-v1",
+        "width": 128,
+        "seed": 0,
+        "domain": "synthetic coordinate-bound ordered hierarchy; x64-128",
+        "compatible": "predecessor synthetic root only, not physical FNV",
+        "fallback": "full recomputation; portable"
+      },
+      "evidence": "SPATIAL-002 exact initial and replicated campaigns",
+      "negative": "43/648 Linux and 41/648 Windows slower than full overall; no bound",
+      "next": "Retain transparent fallback",
+      "source": "experiments/spatial-002/TRACE-CONTRACT-v2.json",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "murmur3-x86-32",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 32,
+        "seed": "u32",
+        "domain": "aligned historical bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "murmur3-x86-128",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 128,
+        "seed": "u32",
+        "domain": "aligned historical bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "murmur3-x64-128",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 128,
+        "seed": "u32",
+        "domain": "aligned historical bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "fnv1a-64",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 64,
+        "seed": "standard offset",
+        "domain": "byte stream",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "cybersand-fnv-style",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 64,
+        "seed": "engine offset",
+        "domain": "byte stream, not whole-state coverage",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "crc32c-table",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 32,
+        "seed": "standard",
+        "domain": "checksum",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "crc32c-sse42",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 32,
+        "seed": "standard",
+        "domain": "SSE4.2 checksum",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "xxh3-64",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 64,
+        "seed": "default secret",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "xxh3-128",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 128,
+        "seed": "default secret",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "rapidhash-64-fast",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 64,
+        "seed": "u64 zero",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "blake3-256",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 256,
+        "seed": "unkeyed",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "sha256-picosha2",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 256,
+        "seed": "none",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "sha256-openssl-3.5.0",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 256,
+        "seed": "none",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "sha256-sha-ni-direct",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 256,
+        "seed": "none",
+        "domain": "bytes",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    },
+    {
+      "id": "harness-control",
+      "status": "retained_control",
+      "kind": "control",
+      "contract": {
+        "width": 0,
+        "seed": "none",
+        "domain": "loop overhead",
+        "compatible": "own declared algorithm only",
+        "details": "See exact pin, ISA, fallback and encoding in benchmark registry"
+      },
+      "evidence": "Foundation competitive baseline registry",
+      "negative": "Availability/dispatch and width differ; no security or engine substitution claim",
+      "next": "Matched same-width control; other comparisons contextual",
+      "source": "benchmarks/REGISTRY.md",
+      "prohibited": "No production use, digest substitution, guard skipping or authoritative equality by hash alone."
+    }
+  ]
+}

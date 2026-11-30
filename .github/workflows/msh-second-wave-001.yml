@@ -1,0 +1,59 @@
+name: Second wave integrated qualification
+on:
+  pull_request:
+    paths:
+      - 'experiments/second-wave/**'
+      - '.github/workflows/msh-second-wave-001.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  laboratory:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, label: linux, mode: native}
+          - {os: windows-latest, label: windows, mode: native}
+          - {os: ubuntu-latest, label: portable, mode: portable}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Execute required exact-head gates
+        env:
+          ASAN_OPTIONS: halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1
+        run: python experiments/second-wave/qualify.py run --out second-wave-output --mode ${{ matrix.mode }} --expected ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: second-wave-${{ matrix.label }}
+          path: |
+            second-wave-output/**
+            !second-wave-output/build-*/**
+          if-no-files-found: error
+          retention-days: 90
+  parity:
+    needs: laboratory
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: second-wave-linux
+          path: linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: second-wave-windows
+          path: windows
+      - run: python experiments/second-wave/qualify.py parity linux windows
