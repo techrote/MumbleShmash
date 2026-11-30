@@ -89,7 +89,7 @@ static void inline_one(const char* name,const B* data,Z stride,Z count,Z rounds,
  for(Z r=0;r<rounds;++r)for(Z i=0;i<count;++i)out[at++]=fn(data+i*stride);
  const auto ns=std::chrono::duration<double,std::nano>(Clock::now()-start).count();
  Q guard=0;for(auto& d:out)for(B b:d)guard=guard*131+b;
- sink^=guard; // output materialization is consumed outside the measured interval
+ // guard is emitted below, consuming every materialized digest outside the measured interval
  std::cout<<"inline-specialized-"<<N<<','<<name<<",128,"<<trial<<','<<records<<','<<Q(N)*records<<','<<stride<<",1,"<<ns/records<<','<<double(Q(N)*records)/ns<<','<<guard<<"\n";
 }
 template<Z N>
