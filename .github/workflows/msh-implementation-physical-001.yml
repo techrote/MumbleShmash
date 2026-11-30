@@ -1,0 +1,125 @@
+name: Implementation physical evaluator
+on:
+  pull_request:
+    paths:
+      - 'experiments/implementation-physical/**'
+      - '.github/workflows/msh-implementation-physical-001.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python benchmarks/deps.py --dir physical-deps --only xxhash
+      - run: cmake -S experiments/implementation-physical -B physical-build -DCMAKE_BUILD_TYPE=Release -DXX_DIR="$PWD/physical-deps/xxhash"
+      - run: cmake --build physical-build --config Release --parallel 2
+      - run: python experiments/implementation-physical/host.py --build physical-build --out physical-host --expected ${{ github.event.pull_request.head.sha || github.sha }} --deps physical-deps
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physical-linux-hosted
+          path: physical-host/
+          if-no-files-found: warn
+          retention-days: 90
+  portable:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: cmake -S experiments/implementation-physical -B physical-portable -DCMAKE_BUILD_TYPE=Release -DPHYSICAL_PORTABLE=ON -DPHYSICAL_SANITIZE=ON -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+      - run: cmake --build physical-portable --config Release --parallel 2
+      - run: python experiments/implementation-physical/host.py --build physical-portable --out physical-host --expected ${{ github.event.pull_request.head.sha || github.sha }} --portable
+        env:
+          ASAN_OPTIONS: halt_on_error=1
+          UBSAN_OPTIONS: halt_on_error=1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physical-portable-sanitizer
+          path: physical-host/
+          if-no-files-found: warn
+          retention-days: 90
+  windows:
+    needs: [linux,portable]
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python benchmarks/deps.py --dir physical-deps --only xxhash
+      - run: cmake -S experiments/implementation-physical -B physical-build -A x64 "-DXX_DIR=$PWD/physical-deps/xxhash"
+      - run: cmake --build physical-build --config Release --parallel 2
+      - run: python experiments/implementation-physical/host.py --build physical-build --out physical-host --expected ${{ github.event.pull_request.head.sha || github.sha }} --deps physical-deps
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physical-windows-hosted
+          path: physical-host/
+          if-no-files-found: warn
+          retention-days: 90
+      - run: python experiments/implementation-physical/package.py --build physical-build --host physical-host --deps physical-deps --out physical-package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: physical-windows-package-staging
+          path: |
+            physical-package/*.zip
+            physical-package/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+  extracted:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: physical-windows-package-staging
+          path: staging
+      - run: python experiments/implementation-physical/extract.py staging "extracted evaluator" ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Run independently extracted package
+        shell: powershell
+        run: |
+          & ".\extracted evaluator\Run-Evaluator.ps1" -Out "extracted-evidence" -Smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: python "extracted evaluator/reduce.py" extracted-evidence --smoke --fixtures
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: physical-extracted-evidence
+          path: |
+            extracted-evidence/
+            extraction-receipt.json
+          if-no-files-found: warn
+          retention-days: 90
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MumbleShmash-Physical-Windows-x64-qualified
+          path: staging/
+          if-no-files-found: error
+          retention-days: 90
