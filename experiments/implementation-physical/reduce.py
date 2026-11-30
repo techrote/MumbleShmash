@@ -96,7 +96,26 @@ def reduce(out,smoke,fixtures):
         b=[int(g[t]["old-full"]["ns"]) for t in range(n)]
         a=[int(g[t]["packed-full"]["ns"]) for t in range(n)]
         spatial.append({"case":case,"old_median_ns":st.median(b),"packed_median_ns":st.median(a),"paired":paired(b,a),"decision":"HOLD: full traversal, not isolated encoding or engine performance"})
-    result={"status":"PASS reduction completeness and same-case denominators; no physical admission","profile":"smoke" if smoke else "full","trials":n,"candidate_admission":"HOLD","source_shaped":"synthetic only","working_set_residency":"NOT_VERIFIED","rows":report,"spatial":spatial}
+    comp={}
+    for x in read(out/"components.csv"):
+        key=(x["case"],int(x["bits"]));t=int(x["trial"]);a=x["arm"]
+        g=comp.setdefault(key,{}).setdefault(t,{})
+        require(a not in g and int(x["profile_total_ns"])>0,"component duplicate or timer");g[a]=x
+    expected_comp={"component-mixed-1-8"} if smoke else {f"component-fixed-{n}" for n in (8,16,32,40)}|{f"component-mixed-{m}-{b}" for m in (1,2) for b in (8,16)}
+    require(set(comp)=={(c,w) for c in expected_comp for w in (32,128)},"component matrix")
+    component=[]
+    fields=("profile_total_ns","grouping_ns","gather_allocation_ns","hash_dispatch_with_tails_ns","scatter_ns","output_fold_ns")
+    for (case,bits),g in sorted(comp.items()):
+        names={"interleave8","staged8","direct8","masked8"}
+        if "mixed" in case:names.add("grouped-direct8")
+        require(set(g)==set(range(n)),"component trial count")
+        for t,m in g.items():
+            require(set(m)==names and len({x["checksum"] for x in m.values()})==1,"component arm/checksum")
+            require(set(int(x["order"]) for x in m.values())==set(range(len(names))),"component order")
+            for k in ("records","logical_bytes","batch"):require(len({x[k] for x in m.values()})==1,"component denominator")
+        for a in sorted(names):
+            component.append({"case":case,"bits":bits,"arm":a,"medians_ns":{f:st.median(int(g[t][a][f]) for t in range(n)) for f in fields},"interpretation":"instrumented component observation; includes timer overhead; do not subtract from E2E medians"})
+    result={"status":"PASS reduction completeness and same-case denominators; no physical admission","profile":"smoke" if smoke else "full","trials":n,"candidate_admission":"HOLD","source_shaped":"synthetic only","working_set_residency":"NOT_VERIFIED","rows":report,"spatial":spatial,"components":component}
     (out/"reduction.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     print("PASS",len(report),"hash arm/case strata,",len(spatial),"canonical strata")
 if __name__=="__main__":

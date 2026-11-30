@@ -1,0 +1,12 @@
+# Same-session adversarial source pass (pre-execution)
+
+No independent reviewer or local repository checkout. The connector cannot execute compiler or owner hardware. CI gates remain pending. Findings and corrections before measuring:
+
+- 4 KiB nominal 16 KiB input cannot contain eight independent keys. Preserve that negative fixed case; allocate enough records in 4 KiB crossover/offset sweeps, with actual footprints recorded. No hidden enlargement of other footprints.
+- Explicit guarded invocation and object disassembly complement CPUID/XCR0; eligible groups are a count, not proof of hardware instruction counts for every timed iteration. Partial groups use scalar remainder. Forced masked mode and compile-time portable build distinct from actual non-AVX2 hardware.
+- Group discovery, copy/allocation, dispatch and tails, scatter, output fold are charged in E2E; supplementary component trials include their own instrumentation overhead. No subtraction across different medians. Group maps preserve index order within equal lengths; scatter restores output positions; exact output checks before and after every timed trial.
+- Original oracle uses aligned typed input copy and historical non-sanitized original. All new harness/portable code sanitized; guard pages protect input boundaries and output sentinel catches overwrite. XXH controls are different digests and same width only; independent calls provide repeatability, not identity parity.
+- Reducer checks complete arm/width/case/trial matrix, same-case denominators, checksum and order. Paired bootstrap descriptive only; no host comparisons. Warm/cold-attempt are input footprints and eviction attempts, not verified cache residency.
+- Spatial old and packed full traverse same state; independent reference compares exact node bytes, independent Murmur and predecessor root; no incremental selector or combined accelerator. Old transient allocation peaks remain unmeasured. No phase subtraction.
+- Windows package built only after required Linux and portable gates; Windows native test and fresh extraction before final qualified artifact. Launcher validates bytes, records child process affinity where accessible, does not change power/affinity; hardware temperature and counters remain NOT_RUN. Owner CPU and actual callsite availability remain HOLD.
+- No results or binary SHA are asserted before CI supplies them. Application tree must preserve all predecessor subtrees; exact predecessor tree/ancestry checked in host runner. No engine or other lane changes.

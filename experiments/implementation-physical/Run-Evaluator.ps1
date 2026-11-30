@@ -11,6 +11,7 @@ function Gate([string]$Name,[string[]]$Arguments,[string]$Stdout){
     Write-Host "Running $Name"
     $err=Join-Path $outPath ($Name+'.stderr')
     $proc=Start-Process -FilePath (Join-Path $root 'msh_physical.exe') -ArgumentList $Arguments -RedirectStandardOutput (Join-Path $outPath $Stdout) -RedirectStandardError $err -NoNewWindow -PassThru
+    try {$receipt.host[$Name+'_process_affinity_mask']=$proc.ProcessorAffinity.ToInt64().ToString('X');Save-Receipt} catch {$receipt.host[$Name+'_process_affinity_mask']='NOT_RUN'}
     $last=''
     while(-not $proc.WaitForExit(1000)){
         if(Test-Path -LiteralPath $err){$line=Get-Content -LiteralPath $err -Tail 1 -ErrorAction SilentlyContinue;if($line -and $line -ne $last){Write-Host $line;$last=$line}}
@@ -42,6 +43,7 @@ try {
         $receipt.host.memory=@(Get-CimInstance Win32_PhysicalMemory | Select-Object Capacity,Speed,ConfiguredClockSpeed,DeviceLocator,BankLabel,Manufacturer,PartNumber)
         $receipt.host.os_detail=Get-CimInstance Win32_OperatingSystem | Select-Object Caption,Version,BuildNumber,TotalVisibleMemorySize,FreePhysicalMemory
     } catch {$receipt.host.cim_error=$_.Exception.Message}
+    try {$receipt.host.cache_inventory=@(Get-CimInstance Win32_CacheMemory | Select-Object Purpose,Level,InstalledSize,MaxCacheSize,BlockSize)} catch {$receipt.host.cache_inventory='NOT_RUN'}
     $receipt.host.clock_note='CIM snapshot, not measured active frequency'
     Save-Receipt
     Copy-Item -LiteralPath (Join-Path $root 'manifest.json') -Destination $outPath
@@ -49,10 +51,11 @@ try {
     Gate 'probe' @('--probe') 'probe.txt'
     Gate 'correctness' @('--test') 'correctness.txt'
     $bench=@('--bench','--fixtures',('"{0}"' -f (Join-Path $root 'fixtures')))
-    $spatial=@('--spatial')
-    if($Smoke){$bench+= '--smoke';$spatial+= '--smoke'}
+    $spatial=@('--spatial');$components=@('--components')
+    if($Smoke){$bench+= '--smoke';$spatial+= '--smoke';$components+= '--smoke'}
     Gate 'bench' $bench 'raw.csv'
     Gate 'spatial' $spatial 'spatial.csv'
+    Gate 'components' $components 'components.csv'
     $receipt.result='PASS execution gates; HOLD physical interpretation'
     Save-Receipt
     Write-Host "Raw evidence: $outPath"

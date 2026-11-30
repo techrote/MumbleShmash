@@ -39,6 +39,10 @@ def main():
         result["gates"][name]="PASS";save()
     try:
         assert result["source"]==a.expected and not git("status","--porcelain","--untracked-files=no")
+        prereg=json.loads((HERE/"PREREGISTRATION.json").read_text())["predecessor"]
+        assert git("rev-parse",prereg["application"]+"^{tree}")==prereg["tree"]
+        assert git("rev-parse",prereg["documentation"]+"^{tree}")==prereg["doc_tree"]
+        subprocess.run(["git","merge-base","--is-ancestor",prereg["documentation"],"HEAD"],cwd=ROOT,check=True)
         gate("frozen-portfolio",[sys.executable,ROOT/"experiments/second-wave/check_portfolio.py"])
         assert exe.is_file()
         result["binary_sha256"]=sha(exe);result["exe"]=str(exe)
@@ -84,6 +88,7 @@ def main():
             fixtures(out/"fixtures")
             gate("bench-smoke",[exe,"--bench","--smoke","--fixtures",out/"fixtures"],"raw.csv","raw.stderr")
             gate("canonical-smoke",[exe,"--spatial","--smoke"],"spatial.csv","spatial.stderr")
+            gate("component-smoke",[exe,"--components","--smoke"],"components.csv","components.stderr")
             gate("reduction",[sys.executable,HERE/"reduce.py",out,"--smoke","--fixtures"])
         result["result"]="PASS"
     except BaseException as e:

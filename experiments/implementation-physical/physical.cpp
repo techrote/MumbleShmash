@@ -11,6 +11,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <iterator>
+#include <type_traits>
 #include <map>
 #include <numeric>
 #include <stdexcept>
@@ -191,8 +193,9 @@ static Data data(size_t n,size_t target,size_t off,int mixed,const fs::path& fix
  }
  return d;
 }
-struct Cost{size_t scratch=0,full8=0,tail=0;};
-template<class T> static Cost execute(const Data& d,A a,size_t width,bool dependent,std::vector<T>& out){
+struct Cost{size_t scratch=0,full8=0,tail=0;Q grouping_ns=0,gather_ns=0,hash_dispatch_ns=0,scatter_ns=0;};
+static Q delta(Clock::time_point t){return Q(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-t).count());}
+template<class T> static Cost execute(const Data& d,A a,size_t width,bool dependent,std::vector<T>& out,bool profile=false){
  size_t count=d.lengths.size();Cost c;std::vector<U> legacybuf;
  auto one=[&](size_t i){
   if(a==legacy)return original<T>(d.p(i),d.lengths[i],hashseed,legacybuf);
@@ -205,21 +208,25 @@ template<class T> static Cost execute(const Data& d,A a,size_t width,bool depend
   size_t i=0;for(size_t j=0;j<count;++j){if(!dependent)i=j;out[j]=one(i);if(dependent){U h=0;std::memcpy(&h,&out[j],4);i=(size_t(h)+i+1)%count;}}
   c.scratch=legacybuf.capacity()*sizeof(U);c.tail=count;return c;
  }
- auto run=[&](const B* p,size_t n,size_t stride,size_t k,T* dst){batch<T>(p,n,stride,k,hashseed,dst,a);c.full8+=k/8;c.tail+=k%(a==inter4?4:8);};
+ auto run=[&](const B* p,size_t n,size_t stride,size_t k,T* dst){auto t=profile?Clock::now():Clock::time_point{};batch<T>(p,n,stride,k,hashseed,dst,a);if(profile)c.hash_dispatch_ns+=delta(t);c.full8+=k/8;c.tail+=k%(a==inter4?4:8);};
  if(a==grouped){
+  auto gt=profile?Clock::now():Clock::time_point{};
   std::map<size_t,std::vector<size_t>> groups;
   for(size_t i=0;i<count;++i)groups[d.lengths[i]].push_back(i);
+  if(profile)c.grouping_ns+=delta(gt);
   std::vector<B> scratch;std::vector<T> results;
   for(auto& [n,indices]:groups){c.scratch+=indices.capacity()*sizeof(size_t)+sizeof(decltype(groups)::value_type);
-   for(size_t j=0;j<indices.size();){size_t k=std::min(width,indices.size()-j);scratch.resize(n*k);results.resize(k);
+   for(size_t j=0;j<indices.size();){size_t k=std::min(width,indices.size()-j);auto t=profile?Clock::now():Clock::time_point{};scratch.resize(n*k);results.resize(k);
     for(size_t z=0;z<k;++z)std::memcpy(scratch.data()+z*n,d.p(indices[j+z]),n);
+    if(profile)c.gather_ns+=delta(t);
     run(scratch.data(),n,n,k,results.data());
-    for(size_t z=0;z<k;++z)out[indices[j+z]]=results[z];j+=k;
+    t=profile?Clock::now():Clock::time_point{};
+    for(size_t z=0;z<k;++z)out[indices[j+z]]=results[z];if(profile)c.scatter_ns+=delta(t);j+=k;
    }
   }
   c.scratch+=scratch.capacity()+results.capacity()*sizeof(T);return c;
  }
- for(size_t i=0;i<count;){size_t k=1;while(k<width&&i+k<count&&d.lengths[i+k]==d.lengths[i])++k;run(d.p(i),d.lengths[i],d.stride,k,out.data()+i);i+=k;}
+ for(size_t i=0;i<count;){auto t=profile?Clock::now():Clock::time_point{};size_t k=1;while(k<width&&i+k<count&&d.lengths[i+k]==d.lengths[i])++k;if(profile)c.grouping_ns+=delta(t);run(d.p(i),d.lengths[i],d.stride,k,out.data()+i);i+=k;}
  return c;
 }
 static void evict(std::vector<B>& v){Q x=0;for(size_t i=0;i<v.size();i+=64){v[i]=B(v[i]+1);x+=v[i];}sink=x;}
@@ -241,7 +248,7 @@ template<class T> static void measure(const std::string& id,const Data& d,size_t
   req(output==(a==xx?otherref:expected),"post-timing parity");
   auto ns=std::chrono::duration_cast<std::chrono::nanoseconds>(stop-start).count();req(ns>0,"timer");
   bool eligible=(a==direct||a==grouped||a==staged)&&isa()&&c.full8>0;
-  std::cout<<id<<","<<sizeof(T)*8<<","<<name(a,int(sizeof(T)*8))<<","<<t<<","<<k<<","<<count<<","<<d.logical<<","<<d.storage.size()<<","<<d.lengths.capacity()*sizeof(size_t)<<","<<d.stride<<","<<d.offset<<","<<width<<","<<passes<<","<<ns<<","<<count*sizeof(T)<<","<<c.scratch<<","<<c.full8<<","<<c.tail<<","<<eligible<<","<<cold<<","<<fold(output)<<"\n";
+  std::cout<<id<<","<<sizeof(T)*8<<","<<name(a,int(sizeof(T)*8))<<","<<t<<","<<k<<","<<count<<","<<d.logical<<","<<d.storage.size()<<","<<d.lengths.capacity()*sizeof(size_t)<<","<<d.stride<<","<<d.offset<<","<<width<<","<<passes<<","<<ns<<","<<count*sizeof(T)<<","<<c.scratch<<","<<c.full8<<","<<c.tail<<","<<(eligible?c.full8:0)<<","<<cold<<","<<fold(output)<<"\n";
  }
 }
 static void bench(bool smoke,const fs::path& fixture){
@@ -256,7 +263,7 @@ static void bench(bool smoke,const fs::path& fixture){
   for(size_t n=8;n<=40;++n)run("fixed-"+std::to_string(n),n,shortset,0,8);
   for(size_t n:{4095u,4096u,4097u})run("fixed-"+std::to_string(n),n,shortset,0,8);
   for(size_t n:{8u,16u,23u,32u,40u,4096u}){
-   for(size_t off:{1u,3u,7u,15u,31u})run("offset-"+std::to_string(n)+"-"+std::to_string(off),n,shortset,off,8);
+   for(size_t off:{1u,3u,7u,15u,31u})run("offset-"+std::to_string(n)+"-"+std::to_string(off),n,n>=4096?std::max(shortset,16*(n+off+31)):shortset,off,8);
    for(size_t b:{1u,2u,3u,4u,5u,6u,7u,8u,9u,16u})run("batch-"+std::to_string(n)+"-"+std::to_string(b),n,std::max(shortset,16*n),0,b);
   }
   for(size_t n:{16u,32u,4096u})for(size_t size:{16384u,262144u,8388608u,67108864u})for(bool cold:{false,true}){
@@ -272,6 +279,24 @@ static void bench(bool smoke,const fs::path& fixture){
    if(smoke)break;
   }
  }else if(!smoke)throw std::runtime_error("full run requires frozen fixture directory");
+}
+template<class T> static void component_case(const std::string& id,const Data& d,size_t b,bool mixed,int trials){
+ std::vector<T> out(d.lengths.size()),ref(out.size());execute(d,serial,b,false,ref);
+ std::vector<A> arms{inter8,staged,direct,masked};if(mixed)arms.push_back(grouped);
+ for(int t=0;t<trials;++t)for(size_t k=0;k<arms.size();++k){
+  A a=arms[(size_t(t)+(t%2?arms.size()-1-k:k))%arms.size()];
+  execute(d,a,b,false,out);req(out==ref,"component warmup parity");
+  auto begin=Clock::now();auto c=execute(d,a,b,false,out,true);auto total=delta(begin);
+  auto f=Clock::now();auto h=fold(out);auto fold_ns=delta(f);sink=h;req(out==ref,"component parity");
+  std::cout<<id<<","<<sizeof(T)*8<<","<<name(a,int(sizeof(T)*8))<<","<<t<<","<<k<<","<<d.lengths.size()<<","<<d.logical<<","<<b<<","<<total<<","<<c.grouping_ns<<","<<c.gather_ns<<","<<c.hash_dispatch_ns<<","<<c.scatter_ns<<","<<fold_ns<<","<<c.scratch<<","<<c.full8<<","<<c.tail<<","<<h<<"\n";
+ }
+}
+static void components(bool smoke){
+ std::cout<<"case,bits,arm,trial,order,records,logical_bytes,batch,profile_total_ns,grouping_ns,gather_allocation_ns,hash_dispatch_with_tails_ns,scatter_ns,output_fold_ns,scratch_lower_bound,full_groups8,scalar_tail_records,checksum\n";
+ auto run=[&](std::string id,size_t n,size_t b,int mixed){auto d=data(n,262144,0,mixed);std::cerr<<"components "<<id<<"\n";component_case<U>(id,d,b,mixed!=0,smoke?2:7);component_case<D>(id,d,b,mixed!=0,smoke?2:7);};
+ if(smoke){run("component-mixed-1-8",40,8,1);return;}
+ for(size_t n:{8u,16u,32u,40u})run("component-fixed-"+std::to_string(n),n,8,0);
+ for(int m:{1,2})for(size_t b:{8u,16u})run("component-mixed-"+std::to_string(m)+"-"+std::to_string(b),40,b,m);
 }
 static void spatial(bool smoke){
  std::cout<<"case,arm,trial,order,ns,bytes,records,retained_bytes,scratch_capacity,journal_capacity,root_lo,root_hi,profile_leaf_encode_ns,profile_leaf_mix_ns,profile_parent_ns,profile_root_ns\n";
@@ -292,9 +317,9 @@ static void spatial(bool smoke){
  }
 }
 int main(int argc,char** argv){
- try{req(argc>=2,"--probe | --test | --bench | --spatial [--smoke] [--fixtures PATH]");std::string mode=argv[1];bool smoke=false;fs::path fixtures;
+ try{req(argc>=2,"--probe | --test | --bench | --components | --spatial [--smoke] [--fixtures PATH]");std::string mode=argv[1];bool smoke=false;fs::path fixtures;
   for(int i=2;i<argc;++i){std::string x=argv[i];if(x=="--smoke")smoke=true;else if(x=="--fixtures"&&i+1<argc)fixtures=argv[++i];else throw std::runtime_error("unknown option");}
-  if(mode=="--probe")probe();else if(mode=="--test")test();else if(mode=="--bench")bench(smoke,fixtures);else if(mode=="--spatial")spatial(smoke);else throw std::runtime_error("unknown mode");
+  if(mode=="--probe")probe();else if(mode=="--test")test();else if(mode=="--bench")bench(smoke,fixtures);else if(mode=="--components")components(smoke);else if(mode=="--spatial")spatial(smoke);else throw std::runtime_error("unknown mode");
   return 0;
  }catch(const std::exception& e){std::cerr<<"FAIL "<<e.what()<<"\n";return 1;}
 }
