@@ -1,0 +1,65 @@
+{
+  "schema": "msh-implementation-physical-001-v1",
+  "authority": "Draft/HOLD; historical digest implementations only",
+  "predecessor": {
+    "application": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+    "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+    "documentation": "5516d15d4b587dc4133ba3c4b1fade1d1d7ba1d2",
+    "doc_tree": "e8878b7042ef5a3a85cbf118efb542e0de2b97d6",
+    "run": 46341337496
+  },
+  "seed": 560037,
+  "hash_seed": 7,
+  "trials": 7,
+  "smoke_trials": 2,
+  "order": "deterministic balanced rotation of arms with alternating direction by trial; warmup one sweep per arm; paired by case/trial",
+  "lengths": "all integers 8..40, 4095,4096,4097",
+  "offsets": [
+    0,
+    1,
+    3,
+    7,
+    15,
+    31
+  ],
+  "crossovers_lengths": [
+    8,
+    16,
+    23,
+    32,
+    40,
+    4096
+  ],
+  "batch_sizes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    16
+  ],
+  "working_set_target_bytes": [
+    16384,
+    262144,
+    8388608,
+    67108864
+  ],
+  "working_set_note": "Allocated input footprint targets, not proof of L1/L2/L3/DRAM residency; record real footprint, stride, output, scratch; eviction buffer 64MiB for cold-attempt cases, no eviction claims",
+  "matrix": [
+    "fixed length sweep all 8..40 + 4095..4097, offset 0, batch 8, 16 KiB target, warm",
+    "offset sweep selected crossover lengths x offsets 1,3,7,15,31, batch 8, 16 KiB warm",
+    "batch sweep selected crossover lengths x 1..9,16, offset 0, 16 KiB warm",
+    "working set sweep lengths 16,32,4096, batch 8, 256 KiB/8 MiB/64 MiB warm and cold-attempt; 16 KiB cold-attempt as well",
+    "mixed runs of four and alternating lengths 8,16,23,32,40; batch 8 and 16, 256 KiB; contiguous and stable length-grouped gather/scatter arms",
+    "fixture generator side 64 seed 560037, state-cell/content-cell/physical-cell/inertial-cell x dense/thermal, batch 8, source-shaped synthetic only",
+    "one-buffer 4096, 1 MiB, 8 MiB; dependent index chain 16 and 4096 byte keys, 256 KiB; serial arms only",
+    "canonical old/full traversal 256 and 512 sides, occupancy 0,1,2; exact-byte independent reference before and after, same model state; separate phase sample (not subtracting medians)"
+  ],
+  "timing": "Fixed passes max(1,ceil(32768/records),ceil(1048576/input_logical_bytes)), capped at 4096; cold-attempt and single-buffer at least one sweep, cold-attempt exactly one. Timed output materialization and per-pass output consumption; all grouping/gather/scatter/dispatch/final tails timed. No cross-host gains. Same-case portable primary denominator; staged/interleave/original/optional XXH32 or XXH3-128 are controls, not equal digest comparators for unrelated algorithms.",
+  "correctness": "All lengths 0..65 plus 4095/4096/4097, offsets 0..31, counts 0..17, seeds 0,7,UINT32_MAX; bounded exact-size/guard-page tests and output sentinels; frozen historical original aligned-copy oracle, forced masked and no-ISA build; AVX2 only when both frozen gates and runtime probe agree; raw disassembly and guarded direct invocation witness",
+  "decision": "All rows retained. 7 paired ratios, median and min/max and descriptive paired bootstrap interval (seed fixed). Candidate remains HOLD until owner execution and actual callsite suitability, no algorithm/engine changes. Unknown counters, non-AVX2 hardware, clock/temp, actual residency explicitly NOT_RUN/UNSUPPORTED."
+}
