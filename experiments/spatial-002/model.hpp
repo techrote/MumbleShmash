@@ -42,10 +42,10 @@ struct Op {
 };
 struct Metrics {
     U64 leaves_hashed=0,parents_hashed=0,bytes=0,records=0;
-    U64 leaf_encode=0,leaf_mix=0,parents=0,global=0;
+    U64 leaf_encode=0,leaf_mix=0,parents=0,global=0,mutation=0,decision=0;
     bool profile=false;
 };
-enum class Path{old,full,inc,adaptive,verified};
+enum class Path{old,full,inc,adaptive,verified,bounded};
 struct Result{
     D128 hash{};double score=0,ratio=0,parents=0;bool full=false;
     Metrics met{};
@@ -285,8 +285,12 @@ public:
         }return true;
     }
     Result run(const std::vector<Op>& ops,Path p,double threshold,bool profile=false){
-        mutate(ops);Result r;r.met.profile=profile;r.ratio=density();r.parents=parent_density();r.score=std::max(r.ratio,0.2*r.parents);
-        r.full=p==Path::full||(p==Path::adaptive&&r.score>=threshold);
+        auto t=profile?PhaseClock::now():PhaseClock::time_point{};
+        mutate(ops);Result r;r.met.profile=profile;if(profile)r.met.mutation=phase_ns(t);
+        t=profile?PhaseClock::now():PhaseClock::time_point{};
+        r.ratio=density();r.parents=parent_density();r.score=std::max(r.ratio,0.2*r.parents);
+        r.full=p==Path::old||p==Path::full||((p==Path::adaptive||p==Path::bounded)&&r.score>=threshold)||(p==Path::bounded&&r.ratio>=1.0);
+        if(profile)r.met.decision=phase_ns(t);
         if(p==Path::old)r.hash=reference(false,r.met);
         else r.hash=rebuild(r.full,r.met);
         if(p==Path::verified){Metrics q;check(r.hash==reference(true,q),"oracle mismatch");r.met.bytes+=q.bytes;r.met.records+=q.records;r.met.leaves_hashed+=q.leaves_hashed;r.met.parents_hashed+=q.parents_hashed;}

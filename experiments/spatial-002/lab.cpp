@@ -32,7 +32,77 @@ static U64 peak_rss(){
 #endif
 }
 static Op setop(int l,int s,U64 seed){Op o;o.kind=Op::set;o.leaf=l;o.slot=s;o.p=payload(seed);return o;}
+
+// Independent logical replay: absolute-coordinate ordered records and an
+// independent allocated-chunk map. This is not the indexed cache state and
+// never reads Model entries, cached generations or the dirty journal.
+struct Logical {
+    std::map<Coord,Payload> records;
+    std::map<Coord,bool> allocated;
+    Meta meta{};
+    static Coord coord(int id,int slot){
+        int c=id/16,l=id%16;
+        return {-128+128*(c/2)+32*(l%4)+(slot%32),-128+128*(c%2)+32*(l/4)+(slot/32)};
+    }
+    static Coord chunk(Coord p){return {p.first<0?-1:0,p.second<0?-1:0};}
+    std::optional<Payload> read(Coord p)const{
+        auto i=records.find(p);if(i==records.end())return {};return i->second;
+    }
+    void write(Coord p,std::optional<Payload> value){
+        if(value){allocated.try_emplace(chunk(p),false);records[p]=*value;}
+        else records.erase(p);
+    }
+    void apply(const Op& o){
+        auto a=coord(o.leaf,o.slot),b=coord(o.other_leaf<0?o.leaf:o.other_leaf,o.other);
+        auto c=chunk(a);
+        switch(o.kind){
+        case Op::set:write(a,o.p);break;
+        case Op::erase:records.erase(a);break;
+        case Op::thermal:{auto value=read(a).value_or(Payload{});value[6]^=255;value[7]^=128;write(a,value);break;}
+        case Op::move:if(a!=b){auto value=read(a);if(value){write(b,value);records.erase(a);}}break;
+        case Op::swap:{auto va=read(a),vb=read(b);write(a,vb);write(b,va);break;}
+        case Op::alloc:allocated.try_emplace(c,false);break;
+        case Op::drop:{
+            allocated.erase(c);
+            for(auto it=records.begin();it!=records.end();){
+                if(chunk(it->first)==c)it=records.erase(it);else ++it;
+            }break;}
+        case Op::awake:allocated[c]=bool(o.slot);break;
+        case Op::meta:meta=o.m;break;
+        }
+    }
+    D128 full()const{
+        mshfs::World w(-128,-128,256,32,Mixer::murmur128);
+        w.meta(meta);
+        for(auto [c,awake]:allocated){w.allocate(c);w.awake(c,awake);}
+        for(auto& [c,p]:records)w.set(c.first,c.second,p);
+        Stats s;return w.full(s);
+    }
+};
+static void logical_test(){
+    U64 seed=56037;
+    Model m(256);Logical q;
+    for(int n=0;n<768;++n){
+        std::vector<Op> ops;
+        for(int j=0;j<1+n%4;++j){
+            Op o;o.kind=Op::K(rng(seed)%9);o.leaf=int(rng(seed)%64);
+            o.slot=int(rng(seed)%1024);o.other_leaf=int(rng(seed)%64);o.other=int(rng(seed)%1024);
+            o.p=payload(rng(seed));o.m={rng(seed),rng(seed),rng(seed),bool(rng(seed)&1)};
+            ops.push_back(o);
+            if(n%5==0)ops.push_back(o);
+        }
+        for(auto& o:ops)q.apply(o);
+        auto r=m.run(ops,n%3==0?Path::full:Path::verified,.25);
+        require(r.hash==q.full(),"independent mutation replay mismatch");
+        if(n%128==0)std::cout<<"logical "<<n<<" "<<hex(r.hash)<<"\n";
+        if(n%64==0){Model saved=m;Logical snapshot=q;Op o=setop(0,0,rng(seed));q.apply(o);m.run({o},Path::verified,0);
+            m=saved;q=snapshot;m.invalidate();require(m.run({},Path::verified,0).hash==q.full(),"independent rollback");
+        }
+    }
+}
+
 static void test(){
+    logical_test();
     U64 seed=1234;
     // Exercise every length/tail, offsets and byte value using independent mixer.
     for(int n=0;n<256;++n)for(int off=0;off<16;++off){
@@ -71,6 +141,7 @@ static void test(){
     auto faulty=broken.run({},Path::inc,0);
     Metrics q;require(faulty.hash!=broken.reference(true,q),"omission not detected");
     require(!broken.exact(saved),"forced collision exact equality false accept");
+    Model recovered=broken;recovered.invalidate();require(recovered.run({},Path::verified,0).hash==broken.reference(true,q),"unknown journal full rebuild");
     // Forced matching digest: equality must still reject unequal logical state.
     const auto forced=initial.hash;require(!exact_filter128(forced,forced,broken,saved),"forced collision");
     Session s(saved);auto t=s.capture();require(s.complete(t),"valid ticket");
@@ -117,7 +188,7 @@ static void bridge(const char* file){
     // Independently validate every 32B record field (including coordinates) by
     // byte packing vs typed little-endian writer. The actual source-shaped
     // fixture may contain coordinates beyond bounded World; never silently clip.
-    U64 count=0;
+    U64 count=0;Logical logical;Model model(256);std::vector<Op> ops;
     for(std::size_t off=0;off<b.size();off+=32){
         const B* p=b.data()+off;Writer w;
         auto x=signed_le(p),y=signed_le(p+8);w.le(U64(x));w.le(U64(y));
@@ -126,8 +197,14 @@ static void bridge(const char* file){
         w.le(std::uint16_t(load(p+24,2)));w.le(std::uint16_t(load(p+26,2)));w.le(std::uint32_t(load(p+28,4)));
         View original(p,32);require(std::ranges::equal(w.view(),original),"fixture exact bytes");
         require(reference_mix(original)==murmur(w.view()),"fixture exact digest");++count;
+        require(x>=-128&&x<128&&y>=-128&&y<128,"fixture outside supported world");
+        require(!logical.records.contains({x,y}),"duplicate fixture coordinate");
+        Payload suffix{};std::copy_n(p+16,16,suffix.begin());
+        logical.write({x,y},suffix);
+        auto dx=int(x+128),dy=int(y+128);Op o;o.kind=Op::set;o.leaf=(dx/128*2+dy/128)*16+(dy%128/32)*4+dx%128/32;o.slot=(dy%32)*32+dx%32;o.p=suffix;ops.push_back(o);
     }
-    std::cout<<count<<" "<<hex(reference_mix(b))<<"\n";
+    auto built=model.run(ops,Path::verified,0);require(built.hash==logical.full(),"fixture hierarchy root");
+    std::cout<<count<<" "<<hex(reference_mix(b))<<" "<<hex(built.hash)<<"\n";
 }
 struct Trace{std::vector<Op> ops;U64 id=0;};
 static Trace trace(const Model& m,int per_mille,int shape,U64 seed){
@@ -168,9 +245,9 @@ static Timing trial(const Model& start,const Trace& t,Path path,double thresh,bo
 static void row(std::ostream& out,const char* cohort,int side,int occ,int per,int shape,int rep,U64 seed,
                 const Trace& t,const char* name,double th,const Timing& v){
     auto& r=v.r;auto& m=r.met;
-    out<<cohort<<','<<side<<','<<occ<<','<<per<<','<<shape<<','<<rep<<','<<seed<<','<<t.id<<','<<t.ops.size()<<','<<name<<','<<th<<','<<r.ratio<<','<<r.parents<<','<<r.score<<','<<r.full<<','<<v.ms<<','<<hex(r.hash)<<','<<m.leaves_hashed<<','<<m.parents_hashed<<','<<m.records<<','<<r.bytes<<','<<r.entries<<','<<r.retained<<','<<r.journal<<','<<r.scratch<<','<<peak_rss()<<','<<m.leaf_encode<<','<<m.leaf_mix<<','<<m.parents<<','<<m.global<<'\n';
+    out<<cohort<<','<<side<<','<<occ<<','<<per<<','<<shape<<','<<rep<<','<<seed<<','<<t.id<<','<<t.ops.size()<<','<<name<<','<<th<<','<<r.ratio<<','<<r.parents<<','<<r.score<<','<<r.full<<','<<v.ms<<','<<hex(r.hash)<<','<<m.leaves_hashed<<','<<m.parents_hashed<<','<<m.records<<','<<r.bytes<<','<<r.entries<<','<<r.retained<<','<<r.journal<<','<<r.scratch<<','<<peak_rss()<<','<<m.leaf_encode<<','<<m.leaf_mix<<','<<m.parents<<','<<m.global<<','<<m.mutation<<','<<m.decision<<'\n';
 }
-static constexpr const char* header="cohort,side,occupancy,dirty_per_mille,shape,rep,seed,trace_id,ops,method,threshold,actual_leaf_ratio,parent_ratio,score,full,ms,root,leaves,parents,records,wire_bytes,entries,retained_capacity_bytes,journal_capacity_bytes,scratch_capacity_bytes,process_peak_rss_bytes,leaf_encode_ns,leaf_mix_ns,parent_ns,global_ns\n";
+static constexpr const char* header="cohort,side,occupancy,dirty_per_mille,shape,rep,seed,trace_id,ops,method,threshold,actual_leaf_ratio,parent_ratio,score,full,ms,root,leaves,parents,records,wire_bytes,entries,retained_capacity_bytes,journal_capacity_bytes,scratch_capacity_bytes,process_peak_rss_bytes,leaf_encode_ns,leaf_mix_ns,parent_ns,global_ns,mutation_ns,decision_ns\n";
 static void bench(const char* profile,const char* outFile,const char* policyFile){
     bool full=std::string(profile)=="full";require(full||std::string(profile)=="hosted"||std::string(profile)=="smoke","profile");
     bool smoke=std::string(profile)=="smoke";
@@ -185,7 +262,7 @@ static void bench(const char* profile,const char* outFile,const char* policyFile
     for(int occ=0;occ<3;++occ){
         std::array<double,6> loss{};
         for(int rep=0;rep<(smoke?1:2);++rep){
-            U64 seed=11001+U64(occ)*100+rep;
+            U64 seed=21001+U64(occ)*100+rep;
             Model m(512);m.initialize(occ,seed);m.run({},Path::full,0);
             for(int per:ratios)for(int shape=0;shape<(smoke?1:2);++shape){
                 auto t=trace(m,per,shape,seed+U64(per)*9+shape);
@@ -207,12 +284,12 @@ static void bench(const char* profile,const char* outFile,const char* policyFile
         if(side==8192&&occ==2)continue; // explicit bounded 8192 sparse/empty only
         int repeats=full?3:1;
         for(int rep=0;rep<repeats;++rep){
-            U64 seed=92001+U64(side)*11+U64(occ)*100+rep;
+            U64 seed=192001+U64(side)*11+U64(occ)*100+rep;
             Model m(side);m.initialize(occ,seed);
             auto cold=trial(m,{},Path::full,0);row(out,"cold",side,occ,0,0,rep,seed,{},"full",0,cold);
             m.run({},Path::full,0);
             // Repeated restore with a new owner and all dirty: same logical root.
-            if(rep==0){
+            {
                 Session s(m);auto modified=s.commit(s.fence(),{setop(0,0,seed+1)},Path::inc,0);
                 require(modified.has_value(),"restore setup");
                 auto a=Clock::now();s.replace(m);auto r=s.commit(s.fence(),{},Path::inc,0);
@@ -221,11 +298,11 @@ static void bench(const char* profile,const char* outFile,const char* policyFile
             }
             for(int per:ratios)for(int shape=0;shape<3;++shape){
                 auto t=trace(m,per,shape,seed+U64(per)*13+shape);
-                std::array<Path,5> methods{Path::old,Path::full,Path::inc,Path::adaptive,Path::verified};
-                const char* names[]={"old","full","inc","adaptive","oracle_on"};
+                std::array<Path,6> methods{Path::old,Path::full,Path::inc,Path::adaptive,Path::verified,Path::bounded};
+                const char* names[]={"old","full","inc","adaptive","oracle_on","bounded"};
                 std::optional<D128> expected;
-                for(int j=0;j<5;++j){
-                    int k=(j+rep+shape+per/10)%5;
+                for(int j=0;j<6;++j){
+                    int k=(j+rep+shape+per/10)%6;
                     auto v=trial(m,t,methods[k],selected[occ]);
                     if(expected)require(*expected==v.r.hash,"holdout root");else expected=v.r.hash;
                     row(out,"holdout",side,occ,per,shape,rep,seed,t,names[k],selected[occ],v);

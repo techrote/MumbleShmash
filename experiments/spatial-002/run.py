@@ -41,7 +41,7 @@ def summarize(out):
             group=groups.setdefault(key(r),{})
             assert r["method"] not in group, "duplicate trial"
             group[r["method"]]=r
-    expected={"old","full","inc","adaptive","oracle_on"}
+    expected={"old","full","inc","adaptive","oracle_on","bounded"}
     ratios={}
     manifest=[]
     dense_regressions=[]

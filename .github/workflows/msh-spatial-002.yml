@@ -32,8 +32,8 @@ jobs:
         run: cmake -S experiments/spatial-002 -B build-s2 -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build-s2 --config Release --parallel
       - run: ctest --test-dir build-s2 -C Release --output-on-failure
-      - name: Hosted matched campaign
-        run: python experiments/spatial-002/run.py run --exe ${{ matrix.exe }} --build build-s2 --out evidence-s2 --profile hosted
+      - name: Full matched campaign
+        run: python experiments/spatial-002/run.py run --exe ${{ matrix.exe }} --build build-s2 --out evidence-s2 --profile full
       - uses: actions/upload-artifact@v4
         if: always()
         with:
