@@ -1,0 +1,70 @@
+{
+  "schema": "msh-spatial-murmur128-v1",
+  "implementation": "msh-spatial-002-pack-journal-v1",
+  "qualification": "HOLD",
+  "mixer": "original x64-128 zero seed, portable rendition and separate byte reference",
+  "initial_occupancy": [
+    "allocated-empty",
+    "one record per allocated chunk",
+    "768 of 1024 slots per leaf"
+  ],
+  "side": [
+    512,
+    2048,
+    8192
+  ],
+  "excluded": [
+    "8192 dense"
+  ],
+  "leaf_side": 32,
+  "shape": [
+    "scattered",
+    "clustered",
+    "striped"
+  ],
+  "dirty_per_mille": [
+    0,
+    1,
+    10,
+    50,
+    100,
+    250,
+    500,
+    750,
+    1000
+  ],
+  "training": {
+    "side": 512,
+    "shapes": [
+      0,
+      1
+    ],
+    "seed_formula": "11001 + occupancy * 100 + rep; trace seed = world seed + dirty_per_mille*9 + shape",
+    "thresholds": [
+      0.05,
+      0.15,
+      0.25,
+      0.5,
+      0.75,
+      1.01
+    ],
+    "score": "max(actual dirty leaf ratio, 0.2*dirty parent ratio)",
+    "loss": "sum of chosen measured arm time / matched full arm time; ties choose lower threshold; select per initial occupancy only",
+    "repeats": 2
+  },
+  "holdout": {
+    "seed_formula": "92001 + side*11 + occupancy*100 + rep; trace seed = world seed + dirty_per_mille*13 + shape",
+    "hosted_repeats": 1,
+    "full_repeats": 3,
+    "methods": [
+      "old",
+      "full",
+      "inc",
+      "adaptive",
+      "oracle_on"
+    ],
+    "ordering": "cyclic permutation by rep,shape,per_mille/10"
+  },
+  "policy_transfer": "opposite OS threshold replay over matched arms; not actual transferred adaptive timing",
+  "capture": "synthetic; actual engine NOT_RUN"
+}
