@@ -10,7 +10,7 @@ def main():
     for x in ("exe","out","build"):p.add_argument("--"+x,type=pathlib.Path,required=True)
     p.add_argument("--manifest",type=pathlib.Path);p.add_argument("--fixture-root",type=pathlib.Path)
     a=p.parse_args();out=a.out;out.mkdir(parents=True,exist_ok=False);exe=a.exe.resolve()
-    meta={"source":git("rev-parse","HEAD"),"tree":git("rev-parse","HEAD^{tree}"),"binary_sha256":sha(exe),"platform":platform.platform(),"processor":platform.processor(),"source_label":"synthetic-source-shaped when fixture","real_stream_capture":False,"residency":"NOT_VERIFIED","sha_context":"NOT_RUN; see historical baseline","samples":[]}
+    meta={"source":git("rev-parse","HEAD"),"tree":git("rev-parse","HEAD^{tree}"),"binary_sha256":sha(exe),"platform":platform.platform(),"processor":platform.processor(),"source_label":"synthetic-source-shaped when fixture","real_stream_capture":False,"residency":"NOT_VERIFIED","sha_context":"sha256-picosha2 contextual control when pinned dependency is available; not a candidate-selection baseline","samples":[]}
     def run(name,args):
         raw=out/(name+".csv");err=out/(name+".stderr")
         with raw.open("w") as f,err.open("w") as e:rc=subprocess.run([str(exe),*args],stdout=f,stderr=e).returncode
