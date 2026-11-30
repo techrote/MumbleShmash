@@ -1,0 +1,122 @@
+{
+  "mission": "IMPLEMENTATION-PHYSICAL-QUALIFICATION-001",
+  "disposition": "DRAFT_HOLD",
+  "application": "033ac41a5b021952c116ede1be062e26f806c741",
+  "application_tree": "2deb8cbfa0bd7b0c2818db1d7a69bb713c426463",
+  "predecessor": {
+    "pr": 18,
+    "application": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+    "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+    "documentation": "5516d15d4b587dc4133ba3c4b1fade1d1d7ba1d2",
+    "run": 46341337496
+  },
+  "preregistration": {
+    "commit": "f892a74387ee1913e9d7058f2c18fe3f37b20275",
+    "tree": "ac0f7e31eaad970ae45a2f055bd6a4ae95eccc3e",
+    "canonical_git_blob_sha256": "7ee1cddcda0071e2296755ba09a32bdb64fcfddc2e4368eaa023a9a54a5d8ab8",
+    "windows_worktree_sha256": "dbca8ee3d4c4c61374eabc581d08ad29369818833977796e15a06fa575fbd48c",
+    "normalized_bytes_match": true
+  },
+  "qualification": {
+    "run": 46347678055,
+    "jobs": {
+      "linux": {
+        "id": 141613721344,
+        "result": "PASS"
+      },
+      "portable_sanitizer": {
+        "id": 141613721035,
+        "result": "PASS"
+      },
+      "windows": {
+        "id": 141613842349,
+        "result": "PASS"
+      },
+      "extracted_windows": {
+        "id": 141614182028,
+        "result": "PASS"
+      }
+    },
+    "artifact_outer_sha256": [
+      {
+        "id": 15345310521,
+        "name": "linux-native",
+        "sha256": "6cd32b60dd31728f64f056965448ea34923110c959903695bf7fe1e3f14f5f43"
+      },
+      {
+        "id": 15344388854,
+        "name": "portable-sanitizer",
+        "sha256": "9c1ec6dc015970880b112be4c72dd104d6646e369838ac4c0c752b789f595907"
+      },
+      {
+        "id": 15344667350,
+        "name": "windows-hosted",
+        "sha256": "79de88a25c953eee66251a92562ecea282504af28f7cad73dc1f22a38a39aa59"
+      },
+      {
+        "id": 15344826947,
+        "name": "staging-not-distribution",
+        "sha256": "2c6fa09d9897f72a142f11158c8fc527ff9c59967a5f15d3a008b3e4dd01acce"
+      },
+      {
+        "id": 15344289571,
+        "name": "independent-extracted-evidence",
+        "sha256": "0544d6925ebe9ba1d3ef60af995a675c86424ed27c945a2563e49f99e51d6c04"
+      },
+      {
+        "id": 15344468962,
+        "name": "qualified-package",
+        "sha256": "c76fcd0414b9f847ae9fd8e69847f18247d528c0eb076e9b8b2c20a18ee7acb9"
+      }
+    ],
+    "inner_package": {
+      "filename": "MumbleShmash-Physical-Windows-x64-033ac41a5b02.zip",
+      "sha256": "f9d6bc4e238716d714011953152614b2b888c6c7d931a74e5aec0ffdf6cddea2",
+      "exe_sha256": "1f6c9143eaf2d95dea33069bdbe316d8d848385dc52617185be7b8d1edff437a",
+      "manifest_sha256": "ab575685efafcb4b7090a6ba92ef273763a052f3ff0e622835381fdc815f4a8d",
+      "verified_files": 37,
+      "source_archive_entries": 101,
+      "windows_compiler_sha256": "87b094e4fb3c646247b8eb515b5daa4fd73f991fe7cc42e98c0c9e3d3805d6fb",
+      "build_configuration_sha256": "93074ff6152224ee8528134cf3eb1e1037bcdcf65adeba53ab2fe71f1682f6cd",
+      "xxhash_commit": "e626a72bc2321cd320e953a0ccf1584cad60f363",
+      "xxhash_header_sha256": "17973c0dc49d9854ca26caa191f0e12f7a424b68858d9a78de3860d959d85e4b",
+      "runtime": "static CRT; KERNEL32.dll"
+    },
+    "independent_reduction": {
+      "hash_strata_per_execution": 66,
+      "component_strata_per_execution": 10,
+      "canonical_strata_per_execution": 1,
+      "executions": 3,
+      "total_strata": 231,
+      "smoke_trials_per_case": 2,
+      "parity": "PASS",
+      "full_owner_matrix": "NOT_RUN"
+    }
+  },
+  "failed_attempt": {
+    "application": "5a51cce40a2341342ef3b247088949b360a04926",
+    "tree": "4224009af83da3114f5b69a0e65ddcf6318a8025",
+    "run": 46347359411,
+    "reason": "PowerShell Start-Process PassThru returned null ExitCode for successful extracted probe; failed closed",
+    "artifact": 15344976169,
+    "sha256": "209a5b715b5da12ad0be54da17124ed58b79db9eef55fbb6e693cf5d0aaffe77",
+    "staging_do_not_distribute": 15345280190,
+    "recovery": "Explicit .NET process and stream drains; canonical preregistration blob identity; complete requalification; no C++ changes"
+  },
+  "owner": {
+    "ryzen_5600x": "NOT_RUN",
+    "actual_non_avx2": "NOT_RUN",
+    "full_matrix": "NOT_RUN",
+    "physical_admission": "HOLD",
+    "callsite_suitability": "HOLD",
+    "cache_residency": "UNVERIFIED",
+    "hardware_counters": "NOT_RUN",
+    "temperature": "NOT_RUN",
+    "independent_external_review": "NOT_RUN",
+    "engine_speed_claim": "NONE",
+    "engine_writes": "NONE",
+    "production_admission": "NONE",
+    "license_decision": "NONE",
+    "main_merge": "NONE"
+  }
+}
