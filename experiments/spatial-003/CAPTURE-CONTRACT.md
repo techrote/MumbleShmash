@@ -102,7 +102,7 @@ Run from experiments/spatial-003:
     python fixture.py synthetic-trace.json
     python replay.py synthetic-trace.json --receipt receipt.json
 
-Expected: full replay, structural deletion with unchanged bytes, negative injections, canonical SHA receipts. CI workflow .github/workflows/msh-spatial-003.yml runs isolated Python on Linux/Windows and compares exact receipts and trace bytes; no new native C++ exists to sanitize, native sanitizer gate NOT_RUN (prior integrated sanitizer not a substitute). See exact CI result, not this expectation. No performance or physical claims. Raw synthetic traces are produced by fixture command/CI artifact, not engine instrumentation.
+Expected: full replay, structural deletion with unchanged bytes, negative injections, canonical SHA receipts. CI workflow .github/workflows/msh-spatial-003.yml runs isolated Python on Linux/Windows and compares exact receipts and trace bytes; a separate ASan/UBSan C++ raw-byte arithmetic witness checks all ten synthetic streams and two refusals. This does not sanitize CyberSand or qualify native instrumentation; engine-native sanitizer gate NOT_RUN. Scoped LF Git attributes preserve exact source bytes across checkouts. See exact CI result, not this expectation. No performance or physical claims. Raw synthetic traces are produced by fixture command/CI artifact, not engine instrumentation.
 
 ## Adversarial review / SPATIAL-004 HOLD
 

@@ -5,7 +5,9 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 import re
+import tempfile
 from pathlib import Path
 
 SCHEMA = "msh-cs-physical-v2-synthetic-capture-v1"
@@ -134,8 +136,8 @@ def quantity_bytes(q):
     return out
 
 def coordinate(key):
-    require(type(key) is str and re.fullmatch(r"-?(0|[1-9]\d*),-?(0|[1-9]\d*)", key) is not None
-            and len(key) <= 42, "chunk coordinate syntax")
+    require(type(key) is str and len(key) <= 42
+            and re.fullmatch(r"-?(0|[1-9]\d*),-?(0|[1-9]\d*)", key) is not None, "chunk coordinate syntax")
     x, y = map(int, key.split(","))
     require(key == f"{x},{y}", "noncanonical coordinate")
     integer(x, 8, True)
@@ -359,6 +361,22 @@ def load(path):
     return json.loads(data.decode("utf-8"), object_pairs_hook=reject_duplicates,
                       parse_constant=lambda _: (_ for _ in ()).throw(Refusal("nonfinite number")))
 
+def publish_receipt(path, receipt):
+    # Create-only, atomic publication on the same filesystem. No stale PASS
+    # overwritten and no partial receipt at the requested destination.
+    path = Path(path)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, delete=False) as stream:
+            temp = Path(stream.name)
+            stream.write(canon(receipt) + b"\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("trace")
@@ -366,10 +384,15 @@ def main():
     args = parser.parse_args()
     try:
         receipt = verify(load(args.trace))
-        receipt["replay_source_sha256"] = digest(Path(__file__).read_bytes())
-        # The canonical receipt does not encode the machine or wall-clock time.
-        Path(args.receipt).write_bytes(canon(receipt) + b"\n")
-    except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:
+        directory = Path(__file__).resolve().parent
+        custody = ("replay.py", "fixture.py", "schema.json", "source-index.json",
+                   "host-and-pressure-reference-index.json")
+        receipt["source_custody_sha256"] = {name: digest((directory/name).read_bytes()) for name in custody}
+        receipt["replay_source_sha256"] = receipt["source_custody_sha256"]["replay.py"]
+        # Exact working source bytes, LF-enforced by scoped Git attributes.
+        # No machine or wall-clock time enters the canonical receipt.
+        publish_receipt(args.receipt, receipt)
+    except (ValueError, TypeError, KeyError, OverflowError, RecursionError, OSError) as exc:
         parser.exit(2, f"REFUSED: {exc}\n")
 
 if __name__ == "__main__":

@@ -56,3 +56,31 @@ jobs:
           cmp linux/synthetic-trace.json windows/synthetic-trace.json
           python -c "import pathlib; assert pathlib.Path('linux/source.txt').read_text().strip() == pathlib.Path('windows/source.txt').read_text().strip(); assert pathlib.Path('linux/tree.txt').read_text().strip() == pathlib.Path('windows/tree.txt').read_text().strip()"
           cat linux/receipt.json
+  scalar-sanitized:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ASan and UBSan standalone raw-byte witness
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd experiments/spatial-003
+          mkdir -p scalar-evidence
+          clang++ -std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer raw_oracle.cpp -o scalar-evidence/raw_oracle
+          python fixture.py scalar-evidence/trace.json
+          ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 python test_oracle.py scalar-evidence/raw_oracle scalar-evidence/trace.json scalar-evidence/oracle-receipt.json
+          git rev-parse HEAD > scalar-evidence/source.txt
+          git rev-parse HEAD^{tree} > scalar-evidence/tree.txt
+          clang++ --version > scalar-evidence/compiler.txt
+          sha256sum scalar-evidence/raw_oracle > scalar-evidence/executable-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spatial003-scalar-sanitized
+          path: experiments/spatial-003/scalar-evidence
+          if-no-files-found: error

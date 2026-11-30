@@ -141,12 +141,12 @@ def build():
         nonlocal seq
         tx=len(trace["checkpoints"])+1
         events=[dict(owner=owner,generation=generation,transaction=tx,seq=seq+i,
-                     path=path,old=old,new=new) for i,(path,old,new) in enumerate(changes)]
+                     path=copy.deepcopy(path),old=copy.deepcopy(old),new=copy.deepcopy(new)) for i,(path,old,new) in enumerate(changes)]
         trace["checkpoints"].append(dict(
             fence=dict(owner=owner,generation=generation,transaction=tx,begin_seq=seq,
                        end_seq=seq+len(events),completed_tick=after["clock"]["completed_tick_index"],
                        complete=True,outcome=outcome),
-            events=events,independent_order=order,after=copy.deepcopy(after),witness=witness(after)))
+            events=events,independent_order=copy.deepcopy(order),after=copy.deepcopy(after),witness=witness(after)))
         seq+=len(events)
     # Full state authored independently of journal execution: negative coord,
     # cross-boundary movement, temperature-only creation, activity and clock.

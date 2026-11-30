@@ -1,5 +1,7 @@
 import copy
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,6 +48,51 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(original,replay.encode(s))
         s["chunks"]["0,0"]["cells"]["0"]["temperature"]=200
         self.assertNotEqual(original,replay.encode(s))
+
+    def test_independent_order_has_no_shared_mutable_path(self):
+        c=self.t["checkpoints"][0]
+        path=c["events"][0]["path"]
+        self.assertIsNot(path,c["independent_order"][0])
+        path[-1]="126"
+        self.assertEqual(c["independent_order"][0][-1],"127")
+        with self.assertRaises(replay.Refusal):
+            replay.verify(self.t)
+
+    def test_omission_equivalent_missing_structural_event(self):
+        c=self.t["checkpoints"][1]
+        c["events"].clear()
+        c["independent_order"].clear()
+        c["fence"]["end_seq"]=c["fence"]["begin_seq"]
+        # Digest unchanged by this deletion; logical snapshot still catches it.
+        self.assertEqual(c["witness"],self.t["checkpoints"][0]["witness"])
+        with self.assertRaisesRegex(replay.Refusal,"logical replay mismatch"):
+            replay.verify(self.t)
+
+    def test_same_tick_noncommit_mutation(self):
+        c=self.t["checkpoints"][4]
+        c["after"]["quantity"]["pair_events"][1]+=1
+        c["witness"]=fixture.witness(c["after"])
+        with self.assertRaisesRegex(replay.Refusal,"noncommit changed state"):
+            replay.verify(self.t)
+
+    def test_receipt_publication(self):
+        with tempfile.TemporaryDirectory() as td:
+            trace=Path(td)/"trace.json"
+            out=Path(td)/"receipt.json"
+            script=Path(replay.__file__).resolve()
+            def run():
+                return subprocess.run([sys.executable,str(script),str(trace),"--receipt",str(out)],
+                                      capture_output=True,timeout=15)
+            broken=copy.deepcopy(self.t)
+            broken["initial"]["witness"]["observed_fnv"]=0
+            trace.write_bytes(replay.canon(broken))
+            self.assertEqual(run().returncode,2)
+            self.assertFalse(out.exists())
+            trace.write_bytes(replay.canon(self.t))
+            self.assertEqual(run().returncode,0)
+            before=out.read_bytes()
+            self.assertEqual(run().returncode,2)
+            self.assertEqual(out.read_bytes(),before)
 
     def test_seed_variants(self):
         s=copy.deepcopy(self.t["initial"]["state"])
