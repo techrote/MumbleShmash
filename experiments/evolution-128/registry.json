@@ -1,0 +1,81 @@
+{
+  "schema": "msh-evolution-128-v1",
+  "application_base": "171639b4056fca0ea5d766f0f21831bad32bb83e",
+  "preregistration": "6ca0b00a74e61edebcbc74fa1db738b645bab709",
+  "authority": "HOLD",
+  "novel": [
+    {
+      "id": "msh-evo-cross64-v1",
+      "width": 128,
+      "domain": "one-shot byte sequence; fixed initialization constants; caller canonical domain prefix",
+      "seed": "u32",
+      "length": "u64",
+      "status": "HOLD"
+    },
+    {
+      "id": "msh-evo-ring32-v1",
+      "width": 128,
+      "domain": "one-shot byte sequence; fixed initialization constants; caller canonical domain prefix",
+      "seed": "u32",
+      "length": "u64",
+      "status": "HOLD"
+    }
+  ],
+  "implementations": [
+    {
+      "id": "evo-x86-128-portable-v1",
+      "digest": "murmur3-x86-128",
+      "width": 128,
+      "seed": "u32",
+      "length": "0..INT_MAX",
+      "status": "HOLD"
+    },
+    {
+      "id": "evo-x86-128-interleave4-v1",
+      "digest": "murmur3-x86-128",
+      "width": 128,
+      "seed": "u32",
+      "length": "0..INT_MAX",
+      "status": "HOLD"
+    },
+    {
+      "id": "evo-x86-128-interleave8-v1",
+      "digest": "murmur3-x86-128",
+      "width": 128,
+      "seed": "u32",
+      "length": "0..INT_MAX",
+      "status": "HOLD"
+    },
+    {
+      "id": "evo-x86-128-avx2-staged8-v1",
+      "digest": "murmur3-x86-128",
+      "width": 128,
+      "seed": "u32",
+      "length": "0..INT_MAX",
+      "status": "HOLD"
+    },
+    {
+      "id": "evo-x86-128-avx2-direct8-v1",
+      "digest": "murmur3-x86-128",
+      "width": 128,
+      "seed": "u32",
+      "length": "0..INT_MAX",
+      "status": "HOLD"
+    },
+    {
+      "id": "evo-x86-128-masked8-v1",
+      "digest": "murmur3-x86-128",
+      "width": 128,
+      "seed": "u32",
+      "length": "0..INT_MAX",
+      "status": "HOLD"
+    }
+  ],
+  "negative_predecessors": [
+    "Independent128",
+    "Stripe32",
+    "Lite XOR64",
+    "Fixed64"
+  ],
+  "production": false
+}

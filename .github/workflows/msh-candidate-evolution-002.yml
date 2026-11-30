@@ -1,0 +1,157 @@
+name: Evolution 128 candidate research 002
+on:
+  pull_request:
+    paths:
+      - 'experiments/evolution-128/**'
+      - '.github/workflows/msh-candidate-evolution-002.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          set -euo pipefail
+          cmake -S experiments/evolution-128 -B evo-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build evo-build --config Release --target evo_lab --parallel 2
+          ctest --test-dir evo-build -C Release -R evolution_parity --output-on-failure
+          exe=evo-build/evo_lab
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=evo-build/Release/evo_lab.exe; fi
+          python experiments/evolution-128/quality.py --exe "$exe" --out evo-quality
+          python experiments/evolution-128/review.py --exe "$exe" --out evo-review
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evo-quality-${{ matrix.os }}
+          path: |
+            evo-quality/
+            evo-review/
+            evo-build/CMakeCache.txt
+            evo-build/compile_commands.json
+            evo-build/evo_lab.vcxproj
+          retention-days: 90
+  canonical-parity:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: evo-quality-ubuntu-latest
+          path: linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: evo-quality-windows-latest
+          path: windows
+      - run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          def files(root):
+              return {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(root).rglob("*.csv")}
+          a,b=files("linux"),files("windows")
+          assert a and a==b, "canonical digest vectors differ or absent"
+          print("PASS canonical raw CSV parity:",len(a))
+          PY
+  sanitizer-fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - run: |
+          CXX=clang++ cmake -S experiments/evolution-128 -B evo-san -DCMAKE_BUILD_TYPE=RelWithDebInfo -DEVO_SANITIZE=ON -DEVO_DISABLE_X86=ON
+          cmake --build evo-san --target evo_lab --parallel 2
+          export ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1
+          ctest --test-dir evo-san -R evolution_parity --output-on-failure
+          python experiments/evolution-128/quality.py --exe evo-san/evo_lab --out evo-safety --safety-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evo-sanitized-fallback
+          path: |
+            evo-safety/
+            evo-san/CMakeCache.txt
+            evo-san/compile_commands.json
+          retention-days: 90
+  benchmark:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          set -euo pipefail
+          python benchmarks/deps.py --dir evo-deps --only xxhash picosha2
+          cmake -S experiments/evolution-128 -B evo-bench -DCMAKE_BUILD_TYPE=Release "-DMSH_DEPS_DIR=$(pwd)/evo-deps"
+          cmake --build evo-bench --config Release --target evo_lab --parallel 2
+          mkdir fixture-evidence
+          python integrations/cybersand/generate_workloads.py --out fixture-evidence/generated --side 16 --seed 42 --kind coord --kind physical-cell --kind content-cell --kind inertial-cell --pattern blank --pattern dense
+          python integrations/cybersand/fixture_bridge.py build --contract integrations/cybersand/workloads-v1.json --index fixture-evidence/generated/index.json --root fixture-evidence/generated --out fixture-evidence/bridge.json
+          exe=evo-bench/evo_lab
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=evo-bench/Release/evo_lab.exe; fi
+          python experiments/evolution-128/campaign.py --exe "$exe" --build evo-bench --out evo-timing --manifest fixture-evidence/bridge.json --fixture-root fixture-evidence/generated
+          if [[ "$RUNNER_OS" != Windows ]]; then objdump -d -C "$exe" > evo-timing/disassembly.txt; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evo-timing-${{ matrix.os }}
+          path: |
+            evo-timing/
+            fixture-evidence/
+            evo-bench/CMakeCache.txt
+            evo-bench/compile_commands.json
+            evo-bench/evo_lab.vcxproj
+          retention-days: 90
+  smhasher3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python experiments/evolution-128/external.py --source external-src --build external-build --out external-evidence --mode full --timeout 180
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evo-smhasher3-logs
+          path: |
+            external-evidence/*.log
+            external-evidence/campaign.json
+            external-evidence/*.txt
+            external-evidence/*.diff
+          retention-days: 90

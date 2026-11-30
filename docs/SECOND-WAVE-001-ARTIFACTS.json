@@ -1,0 +1,323 @@
+{
+  "schema": "msh-second-wave-artifact-custody-v1",
+  "application_candidate": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+  "application_tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+  "artifacts": [
+    {
+      "id": 15336322474,
+      "name": "spatial initial linux",
+      "run": 46326569969,
+      "sha256": "e5ab2cfb1fbfbc1f6f4e562b33e640d6dcacd02515c34d200d35d40beaf10be2",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": 105,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326569969/artifacts/15336322474"
+    },
+    {
+      "id": 15336287540,
+      "name": "spatial initial windows",
+      "run": 46326569969,
+      "sha256": "fc94b24e9535e7006825badf154b64f0cd7edee18d9c851ce9cc096c1665fd5c",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": 105,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326569969/artifacts/15336287540"
+    },
+    {
+      "id": 15336407224,
+      "name": "spatial initial sanitizer",
+      "run": 46326569969,
+      "sha256": "122394e08d4eff2c857b5504ffd2fc876173d8ba78589877e66ec0e90ce9af9f",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326569969/artifacts/15336407224"
+    },
+    {
+      "id": 15335734278,
+      "name": "spatial initial parity",
+      "run": 46326569969,
+      "sha256": "ed00452e2006087b7bc83e06f84e2df62e134491335f2a81895b2db477d6f82a",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326569969/artifacts/15335734278"
+    },
+    {
+      "id": 15335453813,
+      "name": "spatial replicated linux",
+      "run": 46326878899,
+      "sha256": "813119982a6e8832f5a0253f8abf2a3af6f60a506022c9ca7f6c252ef8edb78b",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": 105,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326878899/artifacts/15335453813"
+    },
+    {
+      "id": 15336067695,
+      "name": "spatial replicated windows",
+      "run": 46326878899,
+      "sha256": "8dcf9794151147c1a7ccf3be423127f18547f59f88859851631e0ae684274860",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": 105,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326878899/artifacts/15336067695"
+    },
+    {
+      "id": 15335804559,
+      "name": "spatial replicated sanitizer",
+      "run": 46326878899,
+      "sha256": "5518b0262200cf92ed74496200a0c2ef5e6f78b8ca6d398b465f3f655e9a128a",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326878899/artifacts/15335804559"
+    },
+    {
+      "id": 15336517554,
+      "name": "spatial replicated parity",
+      "run": 46326878899,
+      "sha256": "ee64764e424710def8a13fefccc5c7c0f044a955320c67853c1fdd44801c37d6",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46326878899/artifacts/15336517554"
+    },
+    {
+      "id": 15336178997,
+      "name": "evolution quality linux",
+      "run": 46328098138,
+      "sha256": "2b5f3f2afac93f2cffb12d9c33653f44deb8d31a69a2c349f95c008b71ba9966",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46328098138/artifacts/15336178997"
+    },
+    {
+      "id": 15335724748,
+      "name": "evolution quality windows",
+      "run": 46328098138,
+      "sha256": "ffb064f095b0e279fe4294fc11efc4a7d791c92832dcf6de452887a65b24c23a",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46328098138/artifacts/15335724748"
+    },
+    {
+      "id": 15336761159,
+      "name": "evolution sanitizer",
+      "run": 46328098138,
+      "sha256": "bdc52640518438bfcffc905a122029e46a7b8bafc7488ee392f3032e844869ba",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46328098138/artifacts/15336761159"
+    },
+    {
+      "id": 15336233727,
+      "name": "evolution timing linux",
+      "run": 46328098138,
+      "sha256": "30e4977e35297f332c543da0aff246de6d949b83cb2c77787d82700cede372d5",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46328098138/artifacts/15336233727"
+    },
+    {
+      "id": 15337065745,
+      "name": "evolution timing windows",
+      "run": 46328098138,
+      "sha256": "3ef93f6162d00ad3faf9128a054b668e5378b3825d6f4c692f7e077b86d5cbbb",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46328098138/artifacts/15337065745"
+    },
+    {
+      "id": 15337395905,
+      "name": "evolution SMHasher3",
+      "run": 46328098138,
+      "sha256": "152f391a87eeb556d59cfed5482003177f5ec92d17d80d61ebb18f20f20fd84d",
+      "downloaded": true,
+      "outer_sha256_verified": true,
+      "expired_at_observation": false,
+      "internal_inventory_hashes_verified": null,
+      "executable_bytes_independently_verified": false,
+      "url": "https://github.com/techrote/MumbleShmash/actions/runs/46328098138/artifacts/15337395905"
+    }
+  ],
+  "limitations": [
+    "Producer executable identities are metadata; archived executable bytes not independently verified.",
+    "Four spatial platform archives have complete 105-entry checksum inventories; timing CSV/stderr and quality stratum/safety hashes independently checked in evolution platform archives. Other archives outer digest only unless separately noted.",
+    "Earlier evolution lane-local receipts retained in repository; earlier ZIPs not redownloaded in this mission. No durable duplicate archive storage created; GitHub retention applies."
+  ],
+  "historical_runs": [
+    {
+      "run": 46326569969,
+      "jobs": [
+        141546630273,
+        141546630567,
+        141546630581,
+        141546899636
+      ],
+      "reference": 46326569859
+    },
+    {
+      "run": 46326878899,
+      "jobs": [
+        141547608679,
+        141547609021,
+        141547609034,
+        141548344202
+      ],
+      "reference": 46326878915
+    },
+    {
+      "run": 46328098138,
+      "jobs": [
+        141551432474,
+        141551432719,
+        141551432730,
+        141551432756,
+        141551432763,
+        141551432764,
+        141551730337
+      ],
+      "reference": 46328098187
+    }
+  ],
+  "integrated_qualification": {
+    "status": "PASS",
+    "run": 46341337496,
+    "jobs": [
+      {
+        "id": 141593470906,
+        "name": "Linux native",
+        "status": "PASS"
+      },
+      {
+        "id": 141593470786,
+        "name": "Windows native",
+        "status": "PASS"
+      },
+      {
+        "id": 141593470526,
+        "name": "Linux forced-portable sanitizer",
+        "status": "PASS"
+      },
+      {
+        "id": 141594003787,
+        "name": "cross-platform parity",
+        "status": "PASS"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15342287647,
+        "name": "Linux native",
+        "sha256": "2d3a8792fa95007102c411606e9a9890ef3a91887ee08e06fbb6403229b4997a",
+        "spatial_inventory": 105,
+        "downloaded": true,
+        "outer_sha256_verified": true,
+        "source": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+        "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+        "producer_executable_hashes_in": "receipt.json",
+        "executable_bytes_independently_verified": false
+      },
+      {
+        "id": 15341912742,
+        "name": "Windows native",
+        "sha256": "454924c43e0570d3548b390e2d92969e51a262002efe4e5eb3d23ae0f924fc65",
+        "spatial_inventory": 105,
+        "downloaded": true,
+        "outer_sha256_verified": true,
+        "source": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+        "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+        "producer_executable_hashes_in": "receipt.json",
+        "executable_bytes_independently_verified": false
+      },
+      {
+        "id": 15341763908,
+        "name": "forced portable sanitizer",
+        "sha256": "9795e62b11a9a00496de8f69f3220a2d4dba359074546357a55fadb12e9b37fb",
+        "downloaded": true,
+        "outer_sha256_verified": true,
+        "source": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+        "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+        "producer_executable_hashes_in": "receipt.json",
+        "executable_bytes_independently_verified": false
+      }
+    ],
+    "canonical_parity_files": 7,
+    "matched_spatial_holdout_groups_per_host": 81,
+    "quality_safety_cases_per_host": 1440
+  },
+  "failed_integrated_qualification": {
+    "source": "139760025a4fc0337fa5fa03a5a41b4b20d13f5b",
+    "tree": "7fd3eb4f42ff0f08ba6d2934bb84fa028f7a78b4",
+    "run": 46340484303,
+    "status": "FAIL",
+    "reason": "Witness reader matched unrelated performance table; all three jobs failed closed; parity skipped.",
+    "jobs": [
+      141590714239,
+      141590713975,
+      141590714226,
+      141591055023
+    ],
+    "artifacts": [
+      {
+        "id": 15341921923,
+        "name": "Linux",
+        "sha256": "fbafe0a56cbe671cf952bb9a20c134f97f08caed82f0ba30c5941bdcb4e9366e",
+        "downloaded": true,
+        "outer_sha256_verified": true
+      },
+      {
+        "id": 15341712559,
+        "name": "Windows",
+        "sha256": "1b834dc0288e56295a0373a13a8a42932af789327d099f4c83fcaf6985ed7a5d",
+        "downloaded": true,
+        "outer_sha256_verified": true
+      },
+      {
+        "id": 15341597590,
+        "name": "portable",
+        "sha256": "edf7fd198b1d2f8c31d18da4dcea50a6a75eb05c21fd8fb0a56f9ce71df1a229",
+        "downloaded": true,
+        "outer_sha256_verified": true
+      }
+    ]
+  },
+  "independent_reductions": {
+    "quality_strata": 182,
+    "quality_csv_cross_platform_byte_identical": 92,
+    "smhasher3_log_hashes": 18,
+    "spatial_actual_complete_invalidation_groups_per_host": 72
+  }
+}
