@@ -1,7 +1,7 @@
 {
   "schema": "msh-second-wave-artifact-custody-v1",
-  "application_candidate": "139760025a4fc0337fa5fa03a5a41b4b20d13f5b",
-  "application_tree": "7fd3eb4f42ff0f08ba6d2934bb84fa028f7a78b4",
+  "application_candidate": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+  "application_tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
   "artifacts": [
     {
       "id": 15336322474,
@@ -211,5 +211,113 @@
       ],
       "reference": 46328098187
     }
-  ]
+  ],
+  "integrated_qualification": {
+    "status": "PASS",
+    "run": 46341337496,
+    "jobs": [
+      {
+        "id": 141593470906,
+        "name": "Linux native",
+        "status": "PASS"
+      },
+      {
+        "id": 141593470786,
+        "name": "Windows native",
+        "status": "PASS"
+      },
+      {
+        "id": 141593470526,
+        "name": "Linux forced-portable sanitizer",
+        "status": "PASS"
+      },
+      {
+        "id": 141594003787,
+        "name": "cross-platform parity",
+        "status": "PASS"
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15342287647,
+        "name": "Linux native",
+        "sha256": "2d3a8792fa95007102c411606e9a9890ef3a91887ee08e06fbb6403229b4997a",
+        "spatial_inventory": 105,
+        "downloaded": true,
+        "outer_sha256_verified": true,
+        "source": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+        "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+        "producer_executable_hashes_in": "receipt.json",
+        "executable_bytes_independently_verified": false
+      },
+      {
+        "id": 15341912742,
+        "name": "Windows native",
+        "sha256": "454924c43e0570d3548b390e2d92969e51a262002efe4e5eb3d23ae0f924fc65",
+        "spatial_inventory": 105,
+        "downloaded": true,
+        "outer_sha256_verified": true,
+        "source": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+        "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+        "producer_executable_hashes_in": "receipt.json",
+        "executable_bytes_independently_verified": false
+      },
+      {
+        "id": 15341763908,
+        "name": "forced portable sanitizer",
+        "sha256": "9795e62b11a9a00496de8f69f3220a2d4dba359074546357a55fadb12e9b37fb",
+        "downloaded": true,
+        "outer_sha256_verified": true,
+        "source": "dd59ea6cd3b62a8df4f09c7f9079959a0a8b73f4",
+        "tree": "9ad8d383e56a3d13dac37dca68f0d3e584416865",
+        "producer_executable_hashes_in": "receipt.json",
+        "executable_bytes_independently_verified": false
+      }
+    ],
+    "canonical_parity_files": 7,
+    "matched_spatial_holdout_groups_per_host": 81,
+    "quality_safety_cases_per_host": 1440
+  },
+  "failed_integrated_qualification": {
+    "source": "139760025a4fc0337fa5fa03a5a41b4b20d13f5b",
+    "tree": "7fd3eb4f42ff0f08ba6d2934bb84fa028f7a78b4",
+    "run": 46340484303,
+    "status": "FAIL",
+    "reason": "Witness reader matched unrelated performance table; all three jobs failed closed; parity skipped.",
+    "jobs": [
+      141590714239,
+      141590713975,
+      141590714226,
+      141591055023
+    ],
+    "artifacts": [
+      {
+        "id": 15341921923,
+        "name": "Linux",
+        "sha256": "fbafe0a56cbe671cf952bb9a20c134f97f08caed82f0ba30c5941bdcb4e9366e",
+        "downloaded": true,
+        "outer_sha256_verified": true
+      },
+      {
+        "id": 15341712559,
+        "name": "Windows",
+        "sha256": "1b834dc0288e56295a0373a13a8a42932af789327d099f4c83fcaf6985ed7a5d",
+        "downloaded": true,
+        "outer_sha256_verified": true
+      },
+      {
+        "id": 15341597590,
+        "name": "portable",
+        "sha256": "edf7fd198b1d2f8c31d18da4dcea50a6a75eb05c21fd8fb0a56f9ce71df1a229",
+        "downloaded": true,
+        "outer_sha256_verified": true
+      }
+    ]
+  },
+  "independent_reductions": {
+    "quality_strata": 182,
+    "quality_csv_cross_platform_byte_identical": 92,
+    "smhasher3_log_hashes": 18,
+    "spatial_actual_complete_invalidation_groups_per_host": 72
+  }
 }
