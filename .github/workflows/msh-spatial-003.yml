@@ -1,0 +1,58 @@
+name: Spatial 003 offline capture replay
+on:
+  pull_request:
+    paths:
+      - 'experiments/spatial-003/**'
+      - '.github/workflows/msh-spatial-003.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Synthetic replay, negative injections and custody
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd experiments/spatial-003
+          python -m unittest -v test_replay.py
+          mkdir -p evidence
+          python fixture.py evidence/synthetic-trace.json
+          python replay.py evidence/synthetic-trace.json --receipt evidence/receipt.json
+          git rev-parse HEAD > evidence/source.txt
+          git rev-parse HEAD^{tree} > evidence/tree.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spatial003-${{ matrix.os }}
+          path: experiments/spatial-003/evidence
+          if-no-files-found: error
+  parity:
+    needs: synthetic
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: spatial003-ubuntu-latest
+          path: linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: spatial003-windows-latest
+          path: windows
+      - run: |
+          cmp linux/receipt.json windows/receipt.json
+          cmp linux/synthetic-trace.json windows/synthetic-trace.json
+          python -c "import pathlib; assert pathlib.Path('linux/source.txt').read_text().strip() == pathlib.Path('windows/source.txt').read_text().strip(); assert pathlib.Path('linux/tree.txt').read_text().strip() == pathlib.Path('windows/tree.txt').read_text().strip()"
+          cat linux/receipt.json
