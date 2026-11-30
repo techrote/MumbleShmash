@@ -112,7 +112,7 @@ jobs:
           python-version: '3.12'
       - run: |
           set -euo pipefail
-          python benchmarks/deps.py --dir evo-deps --only xxhash
+          python benchmarks/deps.py --dir evo-deps --only xxhash picosha2
           cmake -S experiments/evolution-128 -B evo-bench -DCMAKE_BUILD_TYPE=Release "-DMSH_DEPS_DIR=$(pwd)/evo-deps"
           cmake --build evo-bench --config Release --target evo_lab --parallel 2
           mkdir fixture-evidence
