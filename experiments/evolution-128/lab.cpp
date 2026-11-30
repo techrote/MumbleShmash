@@ -82,6 +82,28 @@ static void timing(std::string label,std::vector<B> data,std::vector<Z> sizes,Z 
  }
 }
 static void header(){std::cout<<"case,algorithm,bits,trial,records,bytes,stride,group,ns_per_record,gb_per_s,guard\n";auto c=mshbench::cpu_features();std::cerr<<"CPU "<<c.brand<<" AVX2 "<<avx2()<<"\n";}
+template<Z N,class F>
+static void inline_one(const char* name,const B* data,Z stride,Z count,Z rounds,unsigned trial,F fn){
+ const Z records=count*rounds;std::vector<D> out(records);Z at=0;
+ const auto start=Clock::now();
+ for(Z r=0;r<rounds;++r)for(Z i=0;i<count;++i)out[at++]=fn(data+i*stride);
+ const auto ns=std::chrono::duration<double,std::nano>(Clock::now()-start).count();
+ Q guard=0;for(auto& d:out)for(B b:d)guard=guard*131+b;
+ sink^=guard; // output materialization is consumed outside the measured interval
+ std::cout<<"inline-specialized-"<<N<<','<<name<<",128,"<<trial<<','<<records<<','<<Q(N)*records<<','<<stride<<",1,"<<ns/records<<','<<double(Q(N)*records)/ns<<','<<guard<<"\n";
+}
+template<Z N>
+static void inline_set(std::mt19937_64& data_rng){
+ const Z stride=(N+15)&~Z(15),count=4096,rounds=std::max<Z>(1,std::min<Z>(64,1048576/(count*stride)));
+ std::vector<B> d(count*stride);for(auto& b:d)b=B(data_rng());
+ std::array<unsigned,4> order={0,1,2,3};std::mt19937 order_rng(0x128002u+unsigned(N));
+ for(unsigned trial=0;trial<5;++trial){std::shuffle(order.begin(),order.end(),order_rng);for(unsigned id:order)switch(id){
+  case 0:inline_one<N>("murmur3-x64-128-portable-inline",d.data(),stride,count,rounds,trial,[](const B* p){return x64(p,N,0);});break;
+  case 1:inline_one<N>("msh-evo-cross64-v1-inline",d.data(),stride,count,rounds,trial,[](const B* p){return cross64(p,N,0);});break;
+  case 2:inline_one<N>("murmur3-x86-128-portable-inline",d.data(),stride,count,rounds,trial,[](const B* p){return x86(p,N,0);});break;
+  default:inline_one<N>("msh-evo-ring32-v1-inline",d.data(),stride,count,rounds,trial,[](const B* p){return ring32(p,N,0);});break;
+ }}
+}
 static void bench(){
  header();std::mt19937_64 rng(128002);
  auto go=[&](Z n,Z count,Z group,bool dep,bool mixed,const char* suffix){Z stride=(n+15)&~Z(15);std::vector<Z> sizes(count,n);
@@ -90,6 +112,7 @@ static void bench(){
   timing(std::to_string(n)+"-"+std::to_string(group)+"-"+suffix,std::move(d),std::move(sizes),stride,dep,group,mixed);};
  for(Z n:{8u,16u,23u,32u,38u,40u,4096u}){go(n,n==4096?2048:4096,4,false,false,"batch");go(n,n==4096?2048:4096,8,false,false,"batch");if(n!=4096)go(n,1024,1,true,false,"dependent");}
  go(40,4096,8,false,true,"mixed-contiguous-grouping");
+ inline_set<8>(rng);inline_set<16>(rng);inline_set<23>(rng);inline_set<32>(rng);inline_set<38>(rng);inline_set<40>(rng);
  for(Z n:{65536u,1048576u,8388608u})go(n,1,1,false,false,"single");
 }
 static void fixture(const char* file,Z n,Z count){
